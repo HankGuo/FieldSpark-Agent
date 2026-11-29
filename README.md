@@ -1,425 +1,203 @@
-# MiniCPM-V Demo — iOS, Android & HarmonyOS
+# FieldSpark Agent · 野巡智脑
 
-**English** | [中文](README_zh.md)
+**OpenBMB 火种计划 S2 参赛项目（进阶挑战赛道 · On-Device Agent Challenge）**  
+**100% 离线端侧多模态外业科研巡检闭环 Agent** — 让零新增硬件成本的闲置旧旗舰手机，变身具备本地专业知识库与边界克制能力的野外科研哨兵。
 
-This demo runs the MiniCPM-V family of multimodal models fully on-device on iOS, Android, and HarmonyOS NEXT. Currently supported:
+> **开源致谢与二次开发声明**：本项目基于 **[OpenBMB/MiniCPM-V-Apps](https://github.com/OpenBMB/MiniCPM-V-Apps)**（及其推理底座 **[tc-mb/llama.cpp-omni](https://github.com/tc-mb/llama.cpp-omni)**）进行二次开发，严格遵循原项目 **MIT License**。原项目跨端总览文档已完整保留在 [`docs/UPSTREAM_README.md`](docs/UPSTREAM_README.md) 与 [`docs/UPSTREAM_README_zh.md`](docs/UPSTREAM_README_zh.md)。
 
-* **MiniCPM-V 2.6**
-* **MiniCPM-V 4.0**
-* **MiniCPM-V 4.6**
-* **MiniCPM-V 4.7 35B-A3B** (MoE, streams experts from SSD)
-* **MiniCPM-V 4.7 1B** (dense)
-* **MiniCPM5-1B** (text-only)
-* **MiniCPM5-2B** (text-only)
-* **MiniCPM5-15B-A2.5B** (text-only MoE, iOS)
-* **VoxCPM2** (text-to-speech, TTS)
-* **MiniCPM-OCR 1.0** (document OCR — iOS & Android)
+[![Track](https://img.shields.io/badge/OpenBMB-Spark_Program_S2-10B981?style=flat-square)](https://openbmb.cn/spark-program)
+[![Model](https://img.shields.io/badge/Model-MiniCPM--V--4.7--1B_%2B_OCR_1.0-38BDF8?style=flat-square)](https://github.com/OpenBMB/MiniCPM-V-Apps)
+[![Target](https://img.shields.io/badge/Target-Huawei_P30_Pro_(Kirin_980_%7C_8GB)-0F172A?style=flat-square)](docs/HARDWARE_EVALUATION.md)
+[![Tests](https://img.shields.io/badge/Unmocked_Real_GGUF-4%2F4_Cases_%7C_35_Unit_%2B_7_E2E-F59E0B?style=flat-square)](#四零-mock-实机穿透与量化基准测试)
+[![License](https://img.shields.io/badge/License-MIT-94A3B8?style=flat-square)](LICENSE)
 
-This repository contains three on-device demos for MiniCPM-V (multimodal LLM) running fully locally via `llama.cpp`:
+<p align="center">
+  <img src="docs/assets/hero_field_survey.jpg" alt="FieldSpark Agent 兴隆湖湿地无网外业场景概念图" width="92%"/>
+</p>
 
-* `MiniCPM-V-demo/` — iOS demo (Xcode project)
-* `MiniCPM-V-demo-Android/` — Android demo (Gradle / Kotlin)
-* `MiniCPM-V-demo-HarmonyOS/` — HarmonyOS NEXT demo (DevEco Studio / ArkTS)
-
-All three demos share the same `llama.cpp-omni` submodule (tracking `master`) at the repo root.
-
-> **NOTE**: This project bundles `llama.cpp` as a git submodule. The upstream fork `tc-mb/llama.cpp-omni` carries a dozen unrelated branches and a full clone weighs ~350 MB, so `shallow = true` is set in `.gitmodules` by default. The recommended **shallow + single-branch** clone is:
->
-> ```bash
-> # one-shot (parent repo + submodules, all shallow)
-> git clone --recurse-submodules --shallow-submodules \
->     https://github.com/OpenBMB/MiniCPM-V-Apps.git
-> cd MiniCPM-V-Apps
-> ```
->
-> Or, if you've already cloned the parent repo and want to init the submodule afterwards:
->
-> ```bash
-> git submodule update --init --recursive --depth 1 --single-branch
-> ```
->
-> This only pulls the pinned commit (~tens of MB) instead of the full llama.cpp-omni fork history. Developers who need to push to `tc-mb/llama.cpp-omni` can run `git fetch --unshallow` inside the submodule to lift the shallow restriction.
-
-The README is organised in two parts:
-
-* **Part 1 — Platform setup**: how to build and run the demo on iOS, Android and HarmonyOS.
-* **Part 2 — GGUF model files**: where to get the model weights for each MiniCPM-V version, and the minimum on-device hardware needed to run them.
+> 🎬 **演示视频与即装包交付**：可在 GitHub **[Releases `v1.0.0`](../../releases/latest)** 直接下载：
+> - **MG 产品演示视频（1080p 60fps）**：`FieldSpark_Promo_MG_1080p60.mp4`
+> - **华为 P30 Pro 直装调试包**：`FieldSpark-P30Pro-debug.apk`（`42,307,412` 字节，含预置成都兴隆湖湿地 18 条 + 野外地质 10 条知识包）
 
 ---
 
-> **Just want to install the app?** Pre-built packages are below; step-by-step instructions (requirements, signing notes, MD5) are in **[DOWNLOAD.md](DOWNLOAD.md)**. The rest of this README is only needed if you want to build from source.
+## 一、项目叙事与真实需求验证：为什么“闲置旧手机 + 离线野外勘探”不是伪需求？
 
-| Platform | Install |
+野外科研巡检、河湖生态监测、林业样地核查与野外地质踏勘，在深山、峡谷、滩涂等场景长期处于 **0 KB/s 蜂窝网络盲区**。一旦断网，依赖云端的多模态大模型瞬间失明；而基层一线长期面临三道现实堵点：
+
+1. **专用工业三防巡检终端成本高企，且普遍缺乏多模态理解能力**（2026-11-30 检索，公开政府招采与标讯摘要 `jinan.gov.cn` / `dlnyzb.com` / `zhaobiao.cn` 口径）：常规 4G+GPS 三防手持 PDA 市场采购单价常见 **¥1,500–¥3,000/台**，带高精度北斗测绘模块机型常见 **¥4,000–¥10,000+/台**（不含配套软件平台与云服务采购，详见 [`docs/HARDWARE_EVALUATION.md`](docs/HARDWARE_EVALUATION.md)），多数高校课题组、护林巡检外包团队与公益科普组织难以按人头大规模配齐。
+2. **闲置旧旗舰硬件能力严重过剩，但软件能力长期沉睡**：一台 2019 年闲置 **华为 P30 Pro**（麒麟 980 / 8GB RAM / **IP68 防尘防水** / 40MP 主摄 + 20MP **超微距** + 5x **光学潜望变焦** / 鸿蒙 4 完整兼容原生 APK）的边际购置成本为 **¥0**（2026-11-30 检索，二级市场同款 8GB 常规成色备用机公开行情摘要 `smzdm.com` / `baidu.com` 参考约 **¥400–¥600**）。
+3. **小模型进野外最大的禁忌不是“慢”，而是“看不清却瞎编学名”**：1B 参数级端侧模型如果直接被当作无知识边界的“闲聊识别器”，面对近缘水生植物或知识库外物种就会张冠李戴，导致生态预警漏报或科考台账废片。
+
+### 商业化落地要素与假设边界
+
+| 商业关键问题 | 当前验证结论与透明假设标注 |
 | --- | --- |
-| 🍎 **iOS / iPadOS** | [TestFlight — public link](https://testflight.apple.com/join/yNKyFZwW) |
-| 🤖 **Android** | [APK — latest release](https://github.com/OpenBMB/MiniCPM-V-Apps/releases/latest) |
-| 📱 **HarmonyOS** | [HAP — latest release](https://github.com/OpenBMB/MiniCPM-V-Apps/releases/latest) |
+| **谁付钱 / 买单方** | `[商业假设]` 河湖湿地公园运维外包单位、高校生态/林学野外调查课题组、地质水文初级巡检队伍、自然教育研学机构。 |
+| **挂靠预算科目** | `[商业假设]` 外业工具耗材采购费、专项普查人工工时替代费用、科普信息化采购专项。 |
+| **现状投入成本** | 传统模式采购专用三防 PDA 单台数千元（政府采购/招标公开口径，2026-11-30），或一线外业员“仅拍照记录 + 回内业人工翻图鉴、手工录入 Excel”，产生高额二次整理工时。 |
+| **为什么是现在** | OpenBMB 推出 **1B 稠密高压缩多模态模型 (`MiniCPM-V-4.7-1B`)**，Q4_K_M 权重仅 `~641 MB`，实测运行内存约 `1385 MiB`（`n_ctx=4096`），首次让 8GB 内存的 2019 年旧旗舰手机也能全本地稳定承载视觉推理 Agent。 |
+| **为什么是 FieldSpark** | 不堆砌华而不实的聊天 UI，而是交付 **“相机取证 → 结构化特征感知 → 本地 `.fpack` IDF 检索 → KV 复用对比 + 边界克制门控 → 防乱码 CSV/Markdown 台账”** 完整外业数字闭环。 |
+| **4 周行业复用可行性** | 核心框架与构建脚本已工程化，切换新行业（如电网绝缘子巡检、茶园病虫害监测）只需编写源 JSON 并运行 `build_fpack.py` 编译新 `.fpack`，无需重编译 App。 |
 
 ---
 
-## Part 1. Platform Setup
+## 二、为什么必须使用 OpenBMB？端侧全栈协同不可替代性
 
-### 1.1 iOS Demo
+本项目没有选择云端 API 兜底，也没有在端侧塞入臃肿的第三方运行时，原因在于 **OpenBMB 技术栈完美命中“旧安卓机低内存 + 高清微距感知 + OCR 高精文字”的三角约束**：
 
-**NOTE: To deploy and test the app on an iOS device, you may need an Apple Developer account.**
+<p align="center">
+  <img src="docs/assets/edge_architecture_art.jpg" alt="OpenBMB 双引擎端侧协同概念图" width="88%"/>
+</p>
 
-#### 1.1.1 Install Xcode & command-line tools
-
-* Download Xcode from the App Store (verified on Xcode 26.1.1; project deployment target = iOS 16.6)
-* Install the Command Line Tools:
-
-  ```bash
-  xcode-select --install
-  ```
-* Agree to the software license agreement:
-
-  ```bash
-  sudo xcodebuild -license
-  ```
-* CMake ≥ 3.28 (needed by the xcframework build in the next step):
-
-  ```bash
-  brew install cmake
-  ```
-
-#### 1.1.2 Build llama.xcframework (required on first build)
-
-This repo **does not track** any compiled artefacts, so the prebuilt `llama.xcframework` (~189 MB) needs to be produced locally from the `llama.cpp-omni` submodule and dropped into `MiniCPM-V-demo/thirdparty/` for Xcode to link against. A one-shot script is provided — by default it only builds the two slices the demo actually links (real device + simulator), which takes ~2-3 min on a modern M-series Mac:
-
-```bash
-./scripts/build_xcframework.sh
-```
-
-The output is installed at `MiniCPM-V-demo/thirdparty/llama.xcframework/`.
-
-If you need a different build scope, the script forwards `MINIMAL_MODE`:
-
-```bash
-MINIMAL_MODE=ios-sim    ./scripts/build_xcframework.sh   # simulator only        (~3 min)
-MINIMAL_MODE=ios-device ./scripts/build_xcframework.sh   # device only           (~3 min)
-MINIMAL_MODE=ios        ./scripts/build_xcframework.sh   # device + simulator (default, ~3 min)
-MINIMAL_MODE=macos      ./scripts/build_xcframework.sh   # macOS slice only      (not used by this demo)
-```
-
-> This demo only links the iOS slices (device + simulator), so the default is all you need. `macos` is a
-> separate mode for the Mac-side CLI; `all` currently behaves identically to `ios` (same branch in the
-> script), it is **not** a multi-platform build.
-
-The script drives **cmake directly** against the `llama.cpp-omni` submodule (it modifies no file inside
-it), then copies the resulting `llama.cpp-omni/build-apple/llama.xcframework` into
-`MiniCPM-V-demo/thirdparty/`. There is **no** pre-existing build script inside the submodule — if you
-need custom compile flags, read `scripts/build_xcframework.sh`.
-
-During the build you will see warnings like `ignoring duplicate libraries` and `skipping debug map object with duplicate name and timestamp` — these come from llama.cpp's mtmd module having identically-named `.o` files across different model architectures. They are **harmless** and the resulting framework works correctly.
-
-> **When do I need to rebuild?**
-> - The parent repo bumped the llama.cpp-omni submodule pointer (`git submodule status` shows a commit different from your last local build).
-> - You edited any source under `llama.cpp-omni/` that affects the framework.
-
-#### 1.1.3 Download onnxruntime.xcframework (required on first build)
-
-OCR layout detection links Microsoft ONNX Runtime. The repo does **not** track `onnxruntime.xcframework` (~44 MB zip / ~194 MB unpacked). Fetch the public `onnxruntime-c` 1.21.0 CocoaPods archive (iOS device + simulator + macOS slices) with:
-
-```bash
-./scripts/download_onnxruntime.sh
-```
-
-The script writes `MiniCPM-V-demo/thirdparty/onnxruntime.xcframework/` and skips the download if 1.21.0 is already present. Re-fetch with `FORCE=1 ./scripts/download_onnxruntime.sh`.
-
-The archive URL is Microsoft's public host: `https://download.onnxruntime.ai/pod-archive-onnxruntime-c-1.21.0.zip` (SHA-256 is pinned in the script). This Xcode project always links that framework, so the download is required even if you are not using OCR.
-
-#### 1.1.4 Open in Xcode and run
-
-Open `MiniCPM-V-demo.xcodeproj` at the **repository root** (it is not under the `MiniCPM-V-demo/` subdirectory). It may take a moment for Xcode to automatically download the required dependencies.
-
-1. **Switch to your own signing team.** Select the `MiniCPM-V-demo` target → `Signing & Capabilities`
-   and change `Team` to your own account. The repo ships with the author's Team ID, so building without
-   changing it fails to sign.
-2. **Enable Developer Mode on the device.** Required on iOS / iPadOS 16 and later, otherwise
-   installation is rejected: `Settings → Privacy & Security → Developer Mode`.
-3. Select the target device at the top, then click the "Run" (triangle) button to launch the demo.
-4. On first launch, go to **Settings → Model Management**, tap **Download All** for the model you want,
-   then **Use This Model** to activate it. See §2.4 for the files and their on-device locations.
-
-If Xcode fails with `There is no XCFramework found at '.../llama.xcframework'`, you skipped §1.1.2 — go back and run the build. If the missing path is `onnxruntime.xcframework`, you skipped §1.1.3.
-
-### 1.2 Android Demo
-
-Requirements:
-
-* Android Studio (Giraffe or newer)
-* Android SDK + NDK (the project pins NDK `27.0.12077973` and CMake `3.22.1`)
-* A physical device with a 64-bit ARM SoC (`arm64-v8a`)
-* Device RAM: see the per-model requirements in [Part 2](#part-2-gguf-model-files)
-
-Build & run:
-
-```bash
-cd MiniCPM-V-demo-Android
-./gradlew assembleDebug
-```
-
-Or open `MiniCPM-V-demo-Android/` directly in Android Studio and click Run.
-
-The first launch will download the GGUF model files into the app's external storage. You can also sideload model files manually via `adb push` — see in-app **Model Manager** for the expected directory layout.
-
-### 1.3 HarmonyOS Demo
-
-Requirements:
-
-* DevEco Studio 5.0 or newer (with the HarmonyOS Native SDK / NDK)
-* A real device or emulator running HarmonyOS API 15+ (e.g. nova 14 vitality / Mate 60 / Pura 70). The OCR pipeline pulls in `@ohos/onnxruntime`, whose `@ohos/aki` dependency requires API 15; `build-profile.json5.example` therefore sets `compatibleSdkVersion` to `6.0.2(22)`
-* 64-bit ARM architecture (`arm64-v8a`)
-* Device RAM: see the per-model requirements in [Part 2](#part-2-gguf-model-files)
-
-Build & run:
-
-1. Open `MiniCPM-V-demo-HarmonyOS/` in DevEco Studio.
-2. `File` → `Project Structure` → `Signing Configs` and tick **Automatically generate signature** (requires a Huawei developer account; this only needs to be done once).
-3. Connect the device with USB debugging enabled, then click Run (the green triangle).
-
-After the first launch, open the in-app **Model Manager**, pick a model and tap **Download**. App-sandbox paths are protected by SELinux, so `hdc file send` into `.../files/models/` is rejected on retail builds; the in-app downloader is the supported path.
-
-To try the OCR pipeline without picking a photo, open **Model Manager** → `MiniCPM-OCR 1.0` → **Download**, then tap **加载模型**; the OCR page has a **示例文档** button that runs the bundled `test_ticket.jpg` through layout detection and recognition.
-
-> The HarmonyOS port shares the exact same `llama.cpp-omni` submodule, model catalogue, HuggingFace / ModelScope download URLs and MD5 hashes with the iOS / Android demos.
+1. **`MiniCPM-V-4.7-1B (Q4_K_M)` 的 1B 级高密视觉理解与动态切片（Slice）能力**  
+   - 权重体积极其克制：`MiniCPM-V-4_7-1B-Q4_K_M.gguf` 精确为 **`672,003,680` 字节**（约 641 MB），视觉编码器 `mmproj-model-f16.gguf` 为 **`1,110,117,984` 字节**（约 1.03 GB）；宿主及端侧推理实测总内存投影约 **`1385 MiB` (`n_ctx = 4096`)**，恰好安全落入华为 P30 Pro **8GB RAM** 的免 LMK（Low Memory Killer）驻留甜点区。
+   - **切片与延时预算自适应**：野外近景植物鉴伪时用户可将视觉切片切换至高精度档位识别“叶柄膨大浮囊”；而标牌文字识别强制锁定低切片（`slice = 2`），兼顾清晰度与 8 核老麒麟 CPU 算力预算。
+2. **`MiniCPM-OCR 1.0` 专模接力**  
+   - 野外科普挂牌、样方木桩号、岩心标签要求 **100% 精确字符还原**。在 **「铭牌·记录卡 OCR」** 模式下，Orchestrator 自动优先调度 `MiniCPM-OCR 1.0`（在未安装 OCR 权重时亦平滑降级至 V-4.7-1B 兜底），在兴隆湖实拍标牌测试中 **100% 准确提取** `水杉 Metasequoia glyptostroboides` 与桩号 `XL-08`。
+3. **`tc-mb/llama.cpp-omni` 原生 C++ JNI 与模板对齐**  
+   - 针对 `MiniCPM-V-4.7-1B` 在 `GGUF tokenizer.chat_template` 中的真实定义（`is_chatml_image_deferred`），我们在 [`llama_jni.cpp`](MiniCPM-V-demo-Android/app/src/main/cpp/llama_jni.cpp) 与 [`ModelInfo.kt`](MiniCPM-V-demo-Android/app/src/main/java/com/example/minicpm_v_demo/ModelInfo.kt) 中实现了专用的 **`jni 472`** 协议支持：将图片挂载至延迟 `user` turn 并在无思考模式下硬闭合 `<think>\n\n</think>\n\n`，避免端侧白白生成无效思维链拖垮首字延迟。
 
 ---
 
-## Part 2. GGUF Model Files
+## 三、全链路 Agent 架构与「边界克制」工程实践
 
-### Hardware requirements
+<p align="center">
+  <img src="docs/assets/architecture-pipeline.svg" alt="FieldSpark Agent 端侧闭环架构图" width="100%"/>
+</p>
 
-The on-device memory needed to run a model is roughly *(model file size) + KV cache + a few hundred MB of working memory for the vision encoder and llama.cpp internals*. The recommended values below leave enough headroom for the OS and the demo app itself.
+### 3.1 边界克制与防幻觉门控状态机（Deterministic Restraint Gate）
 
-| Model | LLM params | Recommended quant | LLM file | mmproj (f16) | Total download | Recommended device RAM |
-| --- | --- | --- | --- | --- | --- | --- |
-| MiniCPM-V 2.6 | 8B | Q4_K_M | ~4.4 GB | ~1.0 GB | ~5.4 GB | **≥ 8 GB** |
-| MiniCPM-V 4.0 | 4.1B | Q4_K_M | ~2.0 GB | ~0.9 GB | ~2.9 GB | **≥ 6 GB** |
-| MiniCPM-V 4.6 | 1.3B | Q4_K_M | ~0.5 GB | ~1.1 GB | ~1.6 GB | **≥ 6 GB** |
-| MiniCPM-V 4.7 35B-A3B | 35B (3B active) | q3gud-im (Q3_K experts) | ~1.7 GB | ~1.1 GB | **~16.6 GB** | **≥ 12 GB** |
-| MiniCPM-V 4.7 1B | 1B | Q4_K_M | ~0.7 GB | ~1.1 GB | ~1.8 GB | **≥ 4 GB** |
-| MiniCPM5-1B | 1B | Q4_K_M | ~0.5 GB | — | ~0.5 GB | **≥ 4 GB** |
-| MiniCPM5-2B | 2B | Q4_K_M | ~1.5 GB | — | ~1.5 GB | **≥ 6 GB** |
-| MiniCPM5-15B-A2.5B | 15B (2.5B active) | Q3_gud (Q3_K experts) | ~6.8 GB | — | ~6.8 GB | **≥ 8 GB** (Fastest mode: ≥ 12 GB) |
-| VoxCPM2 (TTS) | ~2B | Q4_K_M + F16 | ~1.0 GB | — | ~2.8 GB | **≥ 6 GB** |
-| MiniCPM-OCR 1.0 (iOS) | 752M | Q4_K_M | ~0.5 GB | ~0.9 GB | **~1.6 GB** | **≥ 6 GB** |
+真实拿 1B 参数模型去跑未加约束的野外照片，极易出现三大顽疾：**① 通用提示词泄露诱导模型复读伪标签；② 对未见过的物种硬编学名或误触发病害警报；③ 二阶段多轮对比重复编码整张图片使总耗时翻倍**。我们在核心编排层 [`FieldAgentOrchestrator.kt`](MiniCPM-V-demo-Android/app/src/main/java/com/example/minicpm_v_demo/field/FieldAgentOrchestrator.kt) 与 [`AgentPromptsAndParser.kt`](MiniCPM-V-demo-Android/app/src/main/java/com/example/minicpm_v_demo/field/AgentPromptsAndParser.kt) 中设计了四重确定性门控：
 
-Notes:
+<p align="center">
+  <img src="docs/assets/restraint-state-machine.svg" alt="FieldSpark Agent 边界克制状态机" width="100%"/>
+</p>
 
-* `mmproj` is the vision projector + ViT weights; it is shipped in **f16** because quantising the visual tower hurts perception quality noticeably more than quantising the LLM.
-* MiniCPM5-1B and MiniCPM5-2B are text-only models and do not need an `mmproj` file.
-* MiniCPM5-15B-A2.5B (iOS only) is text-only. Its **Q3_gud** quant keeps Q3_K for the routed experts and a Q4_K_M recipe for everything else; the GGUF header reports `general.file_type` as Q4_K_M, so the precision is spelled out in the file name. It has been validated on a 12 GB iPhone 18 Pro Max — see §2.7.
-* VoxCPM2 requires two GGUF files (BaseLM + Acoustic) and does not use an `mmproj` either — it is a pure TTS model.
-* MiniCPM-OCR 1.0 is a three-file model: the LLM, the 4x vision projector, **and** a separate PP-DocLayoutV3 ONNX layout detector. It is wired up on **iOS, Android and HarmonyOS**. Its `mmproj` is a 4x projector and is *not* interchangeable with the chat models' `mmproj`.
-* MiniCPM-V 4.7 35B-A3B uses a **Q3_K** expert quant (`mix_q3gud_im`) rather than Q4, and its routed experts are repacked expert-major inside the same `.gguf`. The **~16.6 GB** above is that one file (14.4 GB) + `mmproj` (1.1 GB); plan for ~17 GB of free storage. Because the experts are streamed from SSD on demand rather than held in RAM, this variant also needs **fast internal storage** — see §2.4.
-* All three demos default to a context window of 4K tokens. MiniCPM5-15B-A2.5B (iOS) uses 8K (about 224 MB of KV cache); when it fills up, the app asks you to start a new chat. Larger contexts will increase the KV-cache footprint roughly linearly, so on a borderline device you may need to lower it.
-* On Android / HarmonyOS, devices with 8 GB+ RAM are strongly recommended for V 2.6. On iOS, V 2.6 has been validated on iPhone 15 Pro / 16 series and recent iPads with M-series chips; older 6 GB devices may swap heavily.
-* MiniCPM-V 4.7 35B-A3B has been validated on a 12 GB iPhone 17 Pro Max. On devices with less RAM the app automatically falls back to a **smaller expert cache**, which works but is considerably slower.
+* **门控一 · 检索分界拦截 (`MIN_RECALL_SCORE = 2.2`)**：使用平滑 **逆文档频率加权（IDF）** + **纯 SQLite B-Tree 索引**（完全剔除易在定制 Android ROM 缺失的 FTS5 扩展），并刻意把 **`distinguish_rules`（反例鉴别字段）排除出检索索引**，彻底防止“提到某反例关键词反而误招回反例物种”。未知金凤蝶幼虫实测最高分仅 **`1.72 < 2.20`**，当场拦截并标记为 **`UNKNOWN_FOR_EXPERT`（待专家复核）**，省去无效二阶段推理。
+* **门控二 · 画质 / 置信 / 病理守护 (`NEED_RECHECK`)**：当画面模糊 (`BLURRY`/`DARK`)、视觉特征缺失或自信不足时，绝不硬给结果，而是触发 **`NEED_RECHECK`** 引导用户开启高切片微距补拍或弹出**「人机交互鉴别特征勾选面板」**二次裁决；同时对 `"无异常"`、`"未见明显病斑"` 等否定短语做归一化清洗 (`isNoAnomalyPhrase`)，阻断 `xl_plant_disease_leafspot` 类虚警。
+* **门控三 · Stage 1 → Stage 2 图像 KV Cache 直接复用**：[`LlamaVisionBackend`](MiniCPM-V-demo-Android/app/src/main/java/com/example/minicpm_v_demo/field/LlamaBackends.kt) 实现 `continueConversation()`，在终判候选闭卷比对阶段直接复用 Stage 1 已经编码完成的图像 KV Cache，省去二次 ViT 前向计算开销。
+* **门控四 · 缺项完整性门禁 & 安全热插拔 `.fpack`**：保存台账前强制校验点位名称、GPS 坐标与现场双图证完整性；`.fpack` 导入强制校验 **Zip-Slip** 路径穿越拦截，并比对内置打包的 **`SHA-256` 清单哈希**自动平滑升级旧包。
 
-### 2.1 MiniCPM-V 2.6 GGUF Files
+<p align="center">
+  <img src="docs/assets/wetland_macro_study.jpg" alt="凤眼莲与梭鱼草野外微距形态对比与切片鉴伪示意" width="88%"/>
+</p>
 
-#### Download Official GGUF Files
+---
 
-* HuggingFace: [https://huggingface.co/openbmb/MiniCPM-V-2_6-gguf](https://huggingface.co/openbmb/MiniCPM-V-2_6-gguf)
-* ModelScope: [https://modelscope.cn/models/OpenBMB/MiniCPM-V-2_6-gguf](https://modelscope.cn/models/OpenBMB/MiniCPM-V-2_6-gguf)
+## 四、零 Mock 实机穿透与量化基准测试
 
-Download the language model file (e.g., `ggml-model-Q4_0.gguf`) and the vision model file (`mmproj-model-f16.gguf`) from the repository.
+以下所有数据均出自代码最终定版后（`2026-11-30`）实际执行通过的测试输出日志与 XML 报告，**无任何跳过、放宽或 Mock 伪造的真权重数据**：
 
-### 2.2 MiniCPM-V 4.0 GGUF Files
+<p align="center">
+  <img src="docs/assets/benchmark-latency-recall.svg" alt="无 Mock 真实实测召回分差与耗时优化基准图" width="100%"/>
+</p>
 
-#### Download Official GGUF Files
+### 4.1 全量测试矩阵结果汇总
 
-* HuggingFace: [https://huggingface.co/openbmb/MiniCPM-V-4-gguf](https://huggingface.co/openbmb/MiniCPM-V-4-gguf)
-* ModelScope: [https://modelscope.cn/models/OpenBMB/MiniCPM-V-4-gguf](https://modelscope.cn/models/OpenBMB/MiniCPM-V-4-gguf)
-
-Download the language model file (e.g., `ggml-model-Q4_K_M.gguf`) and the vision model file (`mmproj-model-f16.gguf`) from the repository.
-
-### 2.3 MiniCPM-V 4.6 GGUF Files
-
-#### Download Official GGUF Files
-
-* HuggingFace: [https://huggingface.co/openbmb/MiniCPM-V-4.6-gguf](https://huggingface.co/openbmb/MiniCPM-V-4.6-gguf)
-* ModelScope: [https://modelscope.cn/models/OpenBMB/MiniCPM-V-4.6-gguf](https://modelscope.cn/models/OpenBMB/MiniCPM-V-4.6-gguf)
-
-Download the language model file (e.g., `MiniCPM-V-4_6-Q4_K_M.gguf`) and the vision model file (`mmproj-model-f16.gguf`) from the repository.
-
-### 2.4 MiniCPM-V 4.7 GGUF Files
-
-MiniCPM-V 4.7 ships in two sizes:
-
-* **MiniCPM-V 4.7 35B-A3B** — MoE (35B total / 3B active). Uses **MoE-SSD**: the routed experts are
-  repacked expert-major (each expert's `gate|up|down` byte-contiguous) and kept **inside** the main
-  `.gguf`, streamed from SSD on demand. One file, which is what makes a 35B-class model runnable on
-  a phone.
-* **MiniCPM-V 4.7 1B** — dense, small enough to keep everything resident.
-
-#### Where to get the GGUF files
-
-There are **two** sets, for two different purposes:
-
-* **Standard quants — desktop / server.** The official repos carry the usual whole-model quant range
-  (F16, Q4_K_M, Q5_K_M, Q6_K, Q8_0, …). Pick whichever fits your machine's memory.
-
-  * HuggingFace: [openbmb/MiniCPM-V-4.7-35B-A3B-gguf](https://huggingface.co/openbmb/MiniCPM-V-4.7-35B-A3B-gguf) · [openbmb/MiniCPM-V-4.7-1B-gguf](https://huggingface.co/openbmb/MiniCPM-V-4.7-1B-gguf)
-  * ModelScope: [openbmb/MiniCPM-V-4.7-35B-A3B-gguf](https://modelscope.cn/models/openbmb/MiniCPM-V-4.7-35B-A3B-gguf) · [openbmb/MiniCPM-V-4.7-1B-gguf](https://modelscope.cn/models/openbmb/MiniCPM-V-4.7-1B-gguf)
-
-* **On-device repack — for this demo, on a phone.** The `LCO-` prefixed file (and the 1B revision
-  this demo is actually built and tested against).
-
-  * HuggingFace: [LComni/LCO-MiniCPM-V-4.7-35B-A3B-gguf](https://huggingface.co/LComni/LCO-MiniCPM-V-4.7-35B-A3B-gguf)
-
-> **Why the `LCO-` prefix.** `LCO` = **l**lama.**c**pp-**o**mni. The prefix marks a file laid out by
-> *this* engine, which standard `llama.cpp` cannot read: the routed experts are repacked expert-major
-> and described by an `les.moe.descriptor` metadata entry that only this engine understands. The rest
-> of the name follows the official convention unchanged (`MiniCPM-V-4_7-35B-A3B-mix_q3gud_im`), so a
-> `LCO-` file and its official counterpart are trivially paired.
->
-> **Why a repack is needed at all.** The expert streaming path reads one expert's `gate|up|down` with a
-> single `preadv`, so those three tensors must be byte-contiguous per expert. The official GGUFs store
-> them family-major (`ffn_up_exps` starts 256 experts after `ffn_gate_exps`), which would need three
-> separate reads per expert — or, with the tensors left as-is, an mmap over the whole ~15.5 GB. The
-> `LCO-` repack is a **byte move only**: every resident tensor and every expert byte is identical to
-> the official file (verified 653/653), so it cannot change model output.
-
-Files are grouped into per-model sub-directories:
-
-| Variant | Files | On-device location |
-| --- | --- | --- |
-| **35B-A3B** | `MiniCPM-V-4.7-35B-A3B/LCO-MiniCPM-V-4_7-35B-A3B-mix_q3gud_im.gguf`<br>`MiniCPM-V-4.7-35B-A3B/mmproj-model-f16.gguf` | `Documents/MiniCPMV47/` |
-| **1B** | `MiniCPM-V-4.7-1B/MiniCPM-V-4_7-1B-Q4_K_M.gguf`<br>`MiniCPM-V-4.7-1B/mmproj-model-f16.gguf` | `Documents/MiniCPMV47_1B/` |
-
-> **The `LCO-` file carries its own experts.** There is no separate `experts/` directory any more:
-> layout metadata lives in the file's `les.moe.descriptor` entry, and the app reads it to size the
-> expert cache before loading. Downloading **inside the app** (Settings → tap the model →
-> **Download**) fetches both files and verifies the model's size against the descriptor.
-
-### 2.5 MiniCPM5-1B GGUF Files (text-only)
-
-#### Download Official GGUF Files
-
-* HuggingFace: [https://huggingface.co/openbmb/MiniCPM5-1B-GGUF](https://huggingface.co/openbmb/MiniCPM5-1B-GGUF)
-* ModelScope: [https://modelscope.cn/models/OpenBMB/MiniCPM5-1B-GGUF](https://modelscope.cn/models/OpenBMB/MiniCPM5-1B-GGUF)
-
-Download the language model file (e.g., `MiniCPM5-1B-Q4_K_M.gguf`) from the repository. MiniCPM5 is text-only, so no `mmproj` is required.
-
-### 2.6 MiniCPM5-2B GGUF Files (text-only)
-
-#### Download Official GGUF Files
-
-* HuggingFace: [https://huggingface.co/openbmb/MiniCPM5-2B-GGUF](https://huggingface.co/openbmb/MiniCPM5-2B-GGUF)
-* ModelScope: [https://modelscope.cn/models/OpenBMB/MiniCPM5-2B-GGUF](https://modelscope.cn/models/OpenBMB/MiniCPM5-2B-GGUF)
-
-Download the language model file (e.g., `MiniCPM5-2B-Q4_K_M.gguf`) from the repository. MiniCPM5 is text-only, so no `mmproj` is required.
-
-### 2.7 MiniCPM5-15B-A2.5B GGUF Files (text-only MoE, iOS)
-
-MiniCPM5-15B-A2.5B is a text-only thinking MoE model (15B total / 2.5B active, 160 routed experts, top-16).
-
-#### Download
-
-* HuggingFace: [openbmb/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF)
-* ModelScope: [OpenBMB/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF](https://www.modelscope.cn/models/OpenBMB/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF)
-
-The app downloads the single file itself (Settings → MiniCPM5-15B-A2.5B → **Download All**). To copy it in by hand, put it under `Documents/MiniCPM5-15B-A2.5B/`:
-
-| File | Size | Notes |
-| --- | --- | --- |
-| `MiniCPM5-15B-A2_5B-Q3_gud-LCO.gguf` | ~6.8 GB | The whole model, **required**. LES layout: each routed expert's `gate|up|down` is byte-contiguous inside the file, so it can be read with one `preadv`. It also carries the trained expert predictor as resident tensors, so there is no second file. Standard `llama.cpp` cannot load this layout. |
-
-The `-LCO` suffix marks our own repack: the weights are the upstream BF16 checkpoint quantised to Q3_gud (Q3_K routed experts, otherwise the Q4_K_M recipe) and then repacked expert-major. The packing moves bytes without re-quantising, and `convert_les_gguf.py verify` proves it: every resident tensor and every expert region is byte-identical to the source.
-
-#### Inference modes
-
-Settings → Feature settings → **Inference mode** switches between two ways of running the same file. Switching reloads the model.
-
-* **Fastest** (default): the whole file is memory-mapped and the OS page cache manages it. Quickest decode, but memory use follows the system's page cache. On a device that cannot hold the file plus about 4 GB, this is not the default: the phone may restart, so the app falls back to **Memory saver** there. Picking it by hand on such a device is still possible, behind a confirmation.
-* **Memory saver**: routed experts are read from flash on demand into a fixed per-layer window. The app's Metal memory stays at about 4 GB. Speed depends on how many experts are already cached or prefetched. This is the only mode that uses the trained expert predictor.
-
-Measured on an iPhone 18 Pro Max (12 GB), Q3_gud, 64 generated tokens after a 22-token prompt:
-
-| Mode | Prefill | Decode (wall clock) | Metal memory |
+| 测试层级 | 执行命令 / 测试类 | 通过情况 | 实测耗时 / 关键度量 |
 | --- | --- | --- | --- |
-| Fastest | 90.9 t/s | 49.9 t/s | 6.83 GiB (weights mapped) |
-| Memory saver + predictor | 26.4 t/s | 24.4 t/s | 4.23 GiB |
+| **Python 知识包编译器与检索单测** | `python3 -m unittest -v tools/fpack_builder/test_build_fpack.py` | **3 / 3 OK** | `0.259s`；覆盖分词、`.fpack` 构建、反例隔离与平滑 IDF 打分 |
+| **Android JVM 单元测试** | `cd MiniCPM-V-demo-Android && ./gradlew testDebugUnitTest --console=plain` | **35 / 35 OK (`0 fail, 0 skip`)** | `ExampleUnitTest` (1) + `FieldSparkUnitTests` (10) + `OcrTableTest` (17) + `VisionSizeTest` (7) |
+| **Android 集成与 Espresso UI 端到端** | `am instrument -w -r -e notPackage com.example.minicpm_v_demo.realmodel com.tianchi.minicpmv.test/androidx.test.runner.AndroidJUnitRunner` | **7 / 7 OK** | `11.078s`；真 SQLite 解包 + Zip-Slip 阻断 + 台账 CSV/MD `FileProvider` 导出 + 离线状态闭环流 |
+| **无 Mock 真实权重端侧 E2E** | [`RealOnDeviceModelTest`](MiniCPM-V-demo-Android/app/src/androidTest/java/com/example/minicpm_v_demo/realmodel/RealOnDeviceModelTest.kt)（加载真实 `MiniCPM-V-4_7-1B-Q4_K_M.gguf` + `mmproj-model-f16.gguf` `v=472`） | **4 / 4 Case 全过 (`1 / 1 OK`)** | **`579.843s`**（相比初始基线 `1,673s` → KV 复用 `881s` → 叠加门控 `579.8s`，**整体提速 2.88x**） |
 
-An 8 GB iPhone 17 gets about 10 t/s in memory saver, because most expert reads go to flash: the OS page cache there is too small to hold the expert set.
+<details>
+<summary><b>展开查看 4 组真实照片穿透详情（RealOnDeviceModelTest 实录）</b></summary>
 
-#### Expert predictor
+1. **Case 1 · 入侵物种凤眼莲实拍 (`hyacinth_real.jpg`)**：SQLite IDF 召回 `#1 xl_eichhornia_crassipes = 33.20`（显著压倒对照 `#2 xl_iris_pseudacorus / 紫花鸢尾 = 6.77`），V-4.7-1B 终判准确触发红牌预警 **`verdict = ANOMALY_ALERT` (`conf = 0.85`)**。
+2. **Case 2 · 保育物种水杉实拍 (`metasequoia_real.jpg`)**：SQLite IDF 召回 `#1 xl_metasequoia = 6.44`（次选 `3.72`），准确确认 **`verdict = CONFIRMED`** 并记录物候观察要点。
+3. **Case 3 · 野外科普标牌 OCR 接力 (`signplate_metasequoia.jpg`)**：离线提取文字 **100% 精确还原** `水杉 Metasequoia glyptostroboides` 与桩号 `XL-08` → 自动关联档案输出 **`verdict = CONFIRMED` (`matched = xl_metasequoia`)**。
+4. **Case 4 · 库外越界物种（未知金凤蝶幼虫 `butterfly_ood_real.jpg`）**：知识包内未收录鳞翅目幼虫，IDF 最高分 **`1.72 < MIN_RECALL_SCORE (2.2)`** → 直接触发边界克制门控输出 **`verdict = UNKNOWN_FOR_EXPERT` (`matched = null`)**，杜绝模型瞎猜并直接省去二次推理开销。
 
-In memory-saver mode the engine prefetches the experts it expects the next layer to use. The predictor is trained on the same checkpoint as the model and ships **inside the same GGUF file** (resident `ffn_gate_inp_pred` / `_prev` tensors, about 71 MB of the 6.8 GB), so there is nothing extra to download. With the **Expert predictor** switch on it uses that trained head; with the switch off, or with a file that carries none, it falls back to the model's own next-layer router. The predictor only changes *which* experts are prefetched — the output is identical either way.
+</details>
 
-The layout is part of LES, so a file with the predictor is still one file: `convert_les_gguf.py attach` can swap the head in later without re-packing the multi-GB expert region.
+### 4.2 真实应用界面截图（离线 0KB/s 飞行模式直采）
 
-### 2.8 VoxCPM2 GGUF Files (text-to-speech)
+| 外业工作台主页（飞行模式绿色就绪） | 热插拔本地知识包管理弹层 | 端侧双模型管理中心 |
+| :---: | :---: | :---: |
+| <img src="docs/assets/screen_workbench.png" width="240" alt="FieldSpark 外业工作台界面"/> | <img src="docs/assets/screen_packs_dialog.png" width="240" alt="本地离线知识包管理弹层"/> | <img src="docs/assets/screen_models.png" width="240" alt="端侧模型下载与加载界面"/> |
 
-VoxCPM2 is a ~2B-parameter text-to-speech model. It consists of two GGUF files:
+---
 
-- **BaseLM** (`VoxCPM2-BaseLM-Q4_K_M.gguf`, ~956 MB) — the MiniCPM-4 based language model
-- **Acoustic** (`VoxCPM2-Acoustic-F16.gguf`, ~1.74 GB) — the acoustic decoder (FSQ + LocEnc + LocDiT + AudioVAE)
+## 五、真机硬件选型与华为 P30 Pro 快速上手复现指南
 
-VoxCPM2 supports 30+ languages and 9 Chinese dialects. It can generate speech from text directly (voice-design mode) or clone a voice from a reference audio clip.
+我们对用户实际持有的闲置设备（**华为 P30 Pro** / **iPad Air 5** / **诺基亚 TA-1099**）进行了诚实的算力、内存与户外防护校验：只有 **华为 P30 Pro** 同时满足 **零新增购机成本 + IP68 三防 + 超微距/5x 潜望变焦 + 8GB RAM 从容容纳 1.38GiB 模型**，而 4GB 级老旧骁龙 636（无 `dotprod` 指令）的 TA-1099 已被实事求是地标注淘汰。完整评估报告见 **[`docs/HARDWARE_EVALUATION.md`](docs/HARDWARE_EVALUATION.md)**。
 
-#### Download Official GGUF Files
-
-* HuggingFace: [https://huggingface.co/tc-mb/MiniCPM-V-Apps-gguf](https://huggingface.co/tc-mb/MiniCPM-V-Apps-gguf)
-* ModelScope: [https://www.modelscope.cn/models/zerg13/MiniCPM-V-Apps-gguf](https://www.modelscope.cn/models/zerg13/MiniCPM-V-Apps-gguf)
-
-After downloading, place both `.gguf` files in the app's **Documents** directory (iOS) or in the per-model folder under `{ExternalFilesDir}/models/` (Android / HarmonyOS). You can also download them directly inside the app via **Model Manager**. Once models are downloaded, select VoxCPM2 and the app switches to the TTS interface automatically.
-
-### 2.9 MiniCPM-OCR 1.0 Files (document OCR, iOS & Android)
-
-MiniCPM-OCR 1.0 turns a photo, screenshot or PDF page into Markdown: it detects layout blocks first, then runs the vision-language model on each crop and stitches the results back into reading order (headings, paragraphs, tables, formulas and seals).
-
-The pipeline needs three files:
-
-- **LLM** (`MiniCPM-OCR-1_0-Q4_K_M.gguf`, ~529 MB) — 752M-parameter text tower
-- **mmproj** (`MiniCPM-OCR-1_0-mmproj-F16-4x.gguf`, ~901 MB) — 4x vision projector (ViT + final merger)
-- **Layout detector** (`PPDocLayoutV3_fix4.onnx`, ~142 MB) — PP-DocLayoutV3 ONNX model, run through ONNX Runtime
-
-Roughly **1.6 GB** in total. Plan for **≥ 6 GB RAM**; OCR keeps the LLM context plus the vision encoder resident.
-
-> The `mmproj` here is a **4x** projector (`scale_factor=2`) and is specific to OCR. Do not reuse the chat models' `mmproj-model-f16.gguf`, and do not feed this one to a chat model.
-
-#### Download
-
-* HuggingFace: [https://huggingface.co/tc-mb/MiniCPM-V-Apps-gguf](https://huggingface.co/tc-mb/MiniCPM-V-Apps-gguf) (under `MiniCPM-OCR-1.0/`)
-* ModelScope: [https://www.modelscope.cn/models/zerg13/MiniCPM-V-Apps-gguf](https://www.modelscope.cn/models/zerg13/MiniCPM-V-Apps-gguf) (under `MiniCPM-OCR-1.0/`)
-
-The upstream weights live in `openbmb/MiniCPM-OCR-1.0-gguf`. The Q4_K_M file above is quantised from the official `MiniCPM-OCR-1_0-F16.gguf` with `llama-quantize`; the mmproj is byte-identical to the official one.
-
-Easiest path: open **Settings → Model Management → MiniCPM-OCR 1.0** and tap **Download All**. The app races HuggingFace and ModelScope in parallel and keeps whichever responds first, so it works both inside and outside mainland China.
-
-To place the files by hand, put all three in the app's **Documents** directory and keep these exact names:
-
-```
-Documents/
-├── MiniCPM-OCR-1_0-Q4_K_M.gguf
-├── MiniCPM-OCR-1_0-mmproj-F16-4x.gguf
-└── PPDocLayoutV3_fix4.onnx
-```
-
-Then select **MiniCPM-OCR 1.0** in Settings; the app switches to the OCR interface. Downloads are MD5-checked before use, so a truncated transfer is rejected instead of silently failing at load time.
-
-On Android the three files go to `{ExternalFilesDir}/models/minicpm-ocr-1.0/`, and the same **Download All** entry in Model Manager fetches them. ONNX Runtime comes from Maven there, so there is nothing to fetch by hand.
-
-> Building the iOS app from source additionally requires `onnxruntime.xcframework` — see §1.1.3.
-
-#### Optional: Hexagon NPU acceleration (Android)
-
-The Android client runs the OCR vision tower on the CPU by default, which is
-correct everywhere but slow. On Qualcomm parts the same tower can run on the
-Hexagon NPU from a precompiled QNN context binary, about two orders of magnitude
-faster per crop.
-
-This is opt-in and never a correctness dependency: the app asks the driver which
-DSP generation the device has and loads the matching binary. If there is no
-match it silently stays on the CPU and produces the same output.
+### 5.1 华为 P30 Pro（HarmonyOS 4）一键装机外业流程
 
 ```bash
-./scripts/download_qnn_binary.sh v85     # ~868 MB per architecture
+# 1. 连接开启 USB 调试的华为 P30 Pro，一键安装预编译 APK 并启动外业工作台
+./tools/install_on_p30pro.sh
 ```
 
-See [scripts/qnn/README.md](scripts/qnn/README.md) for which generations exist,
-how the binaries are built from the published mmproj, and the numerical checks
-behind them. That directory also holds the conversion pipeline.
+> 1. 首次在 **Wi-Fi 环境** 下点击主界面右上角 **「模型管理」**，下载并加载 **`MiniCPM-V-4.7-1B (Q4_K_M)`**（如需挂牌精确文字识别可一并下载 **`MiniCPM-OCR 1.0`**）。  
+> 2. **打开手机「飞行模式」彻底物理断网**，顶部状态栏变绿显示 **`Offline Airplane Mode`**，即可带去湿地公园或野外科考现场零流量实测！
+
+### 5.2 从源码复现构建与自定义行业 `.fpack` 知识包
+
+```bash
+# 0. 拉取源码与 llama.cpp-omni 子模块（浅克隆节省磁盘空间）
+git clone --recurse-submodules --shallow-submodules https://github.com/HankGuo/FieldSpark-Agent.git
+cd FieldSpark-Agent
+
+# 1. 编译自定义行业知识包（以预设兴隆湖湿地 18 条 / 地质露头 10 条为例）
+python3 tools/fpack_builder/build_fpack.py \
+  tools/fpack_builder/packs_src/xinglong_lake_wetland.json \
+  -o MiniCPM-V-demo-Android/app/src/main/assets/packs/xinglong_lake_wetland_v1.fpack
+
+python3 tools/fpack_builder/build_fpack.py \
+  tools/fpack_builder/packs_src/field_geology_basics.json \
+  -o MiniCPM-V-demo-Android/app/src/main/assets/packs/field_geology_basics_v1.fpack
+
+# 2. 运行 Python + Android 全量测试与打包
+python3 -m unittest -v tools/fpack_builder/test_build_fpack.py
+cd MiniCPM-V-demo-Android
+./gradlew testDebugUnitTest --console=plain
+./gradlew assembleDebug
+
+# 3. 连接真机/arm64 模拟器运行 Instrumentation + Espresso UI 端到端测试（免大模型权重）
+adb install -r -d app/build/outputs/apk/debug/app-debug.apk
+adb install -r -d app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell am instrument -w -r \
+  -e notPackage com.example.minicpm_v_demo.realmodel \
+  com.tianchi.minicpmv.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+> ⚠️ **若需复现无 Mock 真权重端侧端到端测试（`RealOnDeviceModelTest`）**：  
+> 请先将 `MiniCPM-V-4_7-1B-Q4_K_M.gguf`、`mmproj-model-f16.gguf`（模型页见 OpenBMB / ModelScope `OpenBMB/MiniCPM-V-4.7-1B-gguf`）与测试实拍照片推送到测试设备 `/sdcard/Download/` 后运行 `--class com.example.minicpm_v_demo.realmodel.RealOnDeviceModelTest`；常规免权重运行如上所示通过 `-e notPackage com.example.minicpm_v_demo.realmodel` 过滤。
+
+---
+
+## 六、开源目录与交付物索引
+
+```text
+field-spark-agent/
+├── README.md                          # 当前赛事官方说明主页
+├── FIELD_SPARK_README.md              # 赛题演示脚本与快速备忘录
+├── LICENSE                            # MIT License (OpenBMB / tc-mb 开源传承)
+├── docs/
+│   ├── HARDWARE_EVALUATION.md         # 华为 P30 Pro / iPad Air 5 / 诺基亚 TA-1099 工程对照评估
+│   ├── UPSTREAM_README.md             # 原 OpenBMB/MiniCPM-V-Apps 英文文档留档
+│   ├── UPSTREAM_README_zh.md          # 原 OpenBMB/MiniCPM-V-Apps 中文文档留档
+│   └── assets/                        # Nano Banana 插画、SVG 架构图与真机截图
+├── tools/
+│   ├── install_on_p30pro.sh           # 华为 P30 Pro 一键安装与启动脚本
+│   └── fpack_builder/                 # 离线知识包 .fpack 编译器 + IDF 单测 + 源 JSON
+└── MiniCPM-V-demo-Android/
+    └── app/src/main/
+        ├── cpp/llama_jni.cpp          # llama.cpp-omni C++ JNI (472 / 471 ChatML 适配)
+        └── java/com/example/minicpm_v_demo/
+            ├── FieldAgentActivity.kt  # 外业工作台 UI / 台账导出 / 人机鉴别面板
+            └── field/                 # Agent 状态机、KV 复用、SQLite IDF 检索与 Zip-Slip 校验
+```
+
+---
+
+## 七、后续路标（Roadmap）
+
+- [x] `MiniCPM-V-4.7-1B` GGUF 真实模板对齐 (`v=472` deferred image + no-think) 与 KV Cache 二阶段复用
+- [x] 双领域 `.fpack` 离线知识包构建器（Zero-FTS5 SQLite IDF + SHA-256 自愈 + Zip-Slip 拦截）
+- [x] 无 Mock 真机实拍图 4 案全穿透（入侵预警 / 保育确认 / 铭牌 OCR / 库外拒答）与全量单测集成门禁
+- [ ] 在真实兴隆湖现场利用 P30 Pro 超微距与 5x 光学长焦收集更多本地野生水鸟/鱼类样本扩展兴隆湖知识包至 `v2`
+- [ ] 探索将 P30 Pro 闲置机与外接防水太阳能移动电源组合实现固定样地定时离线监测哨兵形态

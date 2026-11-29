@@ -124,3 +124,7 @@ MiniCPM-V-demo/thirdparty/*_llama.xcframework/
 # yourself from scripts/qnn/. The QNN headers and .so files come from the QAIRT
 # SDK and are ignored with the rest of jniLibs.
 scripts/qnn/*.bin
+
+# Python cache
+__pycache__/
+*.py[cod]
