@@ -101,6 +101,7 @@
     <string name="thinking_process">Thinking</string>
 
     <!-- ModelInfo descriptions -->
+    <string name="model_desc_v47_1b">S2 headline on-device multimodal model, ideal for P30 Pro / older phones (1B)</string>
     <string name="model_desc_v4">Lightweight multimodal model with image understanding (4.1B)</string>
     <string name="model_desc_v46">Next-gen multimodal model with image understanding (1.2B)</string>
     <string name="model_desc_minicpm5">Lightweight text-only model (1B)</string>
@@ -197,4 +198,30 @@
     <string name="ocr_status_block">Page %1$d / %2$d · %3$s</string>
     <string name="ocr_status_done">Done</string>
     <string name="ocr_status_cancel">Cancelled</string>
+
+    <!-- FieldSpark Agent Workbench -->
+    <string name="field_app_title">FieldSpark Agent</string>
+    <string name="field_subtitle">Offline On-Device Field Survey Agent</string>
+    <string name="field_offline_badge">Offline Airplane Mode</string>
+    <string name="field_online_badge">Online · Models Ready to Fetch</string>
+    <string name="field_nav_models">Models</string>
+    <string name="field_nav_packs">Knowledge</string>
+    <string name="field_nav_ledger">Ledger (%1$d)</string>
+    <string name="field_nav_more">More</string>
+    <string name="field_mode_inspect">Inspect Agent</string>
+    <string name="field_mode_ocr">Sign / Card OCR</string>
+    <string name="field_btn_camera">Camera</string>
+    <string name="field_btn_gallery">Gallery</string>
+    <string name="field_btn_analyze">Run On-Device Agent</string>
+    <string name="field_btn_recheck_cam">Retake Close-up</string>
+    <string name="field_btn_save_ledger">Save to Ledger</string>
+    <string name="field_location_hint">Site / Plot Name (e.g. Xinglong Lake East 03)</string>
+    <string name="field_note_hint">Field note (optional)</string>
+    <string name="field_btn_gps">GPS</string>
+    <string name="field_photo_left_label">Field Photo</string>
+    <string name="field_photo_right_label">KB Reference</string>
+    <string name="field_pack_active">Pack: %1$s (%2$d entries)</string>
+    <string name="field_model_load_now">Load</string>
+    <string name="field_model_go_download">Models</string>
+    <string name="field_slice_label">Slices:%1$d</string>
 </resources>

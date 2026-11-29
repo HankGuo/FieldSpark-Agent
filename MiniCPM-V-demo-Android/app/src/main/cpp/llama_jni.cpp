@@ -550,15 +550,15 @@ Java_com_example_minicpm_1v_1demo_LlamaEngine_prefillImage(
         return 2;
     }
 
-    // OCR 1.0 (471): keep the bytes. The media marker has to sit inside the
-    // user turn, which does not exist until processUserPrompt.
-    if (g_minicpmv_version == 471) {
+    // OCR 1.0 (471) & MiniCPM-V 4.7 1B (472): keep the bytes. The media marker
+    // has to sit inside the user turn, which does not exist until processUserPrompt.
+    if (g_minicpmv_version == 471 || g_minicpmv_version == 472) {
         g_pending_image_bytes.assign(
             reinterpret_cast<const uint8_t *>(data),
             reinterpret_cast<const uint8_t *>(data) + jimage_size);
         env->ReleaseByteArrayElements(jimage_data, data, JNI_ABORT);
         g_image_prefilled = true;
-        LOGi("%s: stashed %d image bytes for chatml user turn", __func__, jimage_size);
+        LOGi("%s: stashed %d image bytes for chatml user turn (v=%d)", __func__, jimage_size, g_minicpmv_version);
         return 0;
     }
 
@@ -718,18 +718,23 @@ static int eval_chunks_with_npu(
     return 0;
 }
 
-// OCR 1.0 / version 471. Image marker sits inside the user turn and the
-// assistant header is an empty <think> block. Mirrors MBMtmd.mm prefill_text
-// for is_chatml_image_deferred.
+// OCR 1.0 (471) / MiniCPM-V 4.7 1B (472). Image marker sits inside the user
+// turn and the assistant header always uses the empty <think> block expected by
+// Qwen3.5 / V-4.7 1B GGUF root weights. Mirrors MBMtmd.mm prefill_text.
 static int prefill_chatml_user_turn(const std::string & content, int n_predict) {
     const bool has_image = !g_pending_image_bytes.empty();
-    std::string formatted = "<|im_start|>user\n";
+    std::string formatted;
+    if (current_position > system_prompt_position) {
+        formatted += "\n";
+    }
+    formatted += "<|im_start|>user\n";
     if (has_image) {
         formatted += std::string(mtmd_default_marker()) + "\n";
     }
     formatted += content;
     formatted += "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n";
-    LOGi("%s: chatml user turn image=%d chars=%zu", __func__, (int) has_image, formatted.size());
+    LOGi("%s: chatml user turn v=%d image=%d chars=%zu",
+         __func__, g_minicpmv_version, (int) has_image, formatted.size());
 
     mtmd_bitmap * bitmap = nullptr;
     if (has_image) {
@@ -811,7 +816,7 @@ Java_com_example_minicpm_1v_1demo_LlamaEngine_processUserPrompt(
     }
     env->ReleaseStringUTFChars(juser_prompt, user_prompt);
 
-    if (g_minicpmv_version == 471) {
+    if (g_minicpmv_version == 471 || g_minicpmv_version == 472) {
         return prefill_chatml_user_turn(content_for_format, n_predict);
     }
 
@@ -978,18 +983,18 @@ Java_com_example_minicpm_1v_1demo_LlamaEngine_generateNextToken(
                 assistant_content.erase(0, 1);
             }
         }
-        // OCR prefills ChatML itself and never records the user turn.
-        // The GGUF Jinja template then raises "No user query found" and
-        // the uncaught C++ exception aborts the process. iOS just ends
-        // the turn here, so version 471 does the same.
-        if (g_minicpmv_version != 471) {
+        // Deferred ChatML turns (471 OCR, 472 V4.7 1B) prefill ChatML directly
+        // without adding user turns to chat_msgs. Calling chat_add_and_format
+        // here would throw "No user query found".
+        if (g_minicpmv_version != 471 && g_minicpmv_version != 472) {
             try {
                 chat_add_and_format(ROLE_ASSISTANT, assistant_content);
             } catch (const std::exception &e) {
                 LOGe("%s: chat template failed, ending turn: %s", __func__, e.what());
             }
         } else {
-            LOGi("OCR_OUT chars=%zu\n%s", assistant_content.size(), assistant_content.c_str());
+            LOGi("CHATML_DEFERRED_OUT v=%d chars=%zu\n%s",
+                 g_minicpmv_version, assistant_content.size(), assistant_content.c_str());
         }
         return nullptr;
     }

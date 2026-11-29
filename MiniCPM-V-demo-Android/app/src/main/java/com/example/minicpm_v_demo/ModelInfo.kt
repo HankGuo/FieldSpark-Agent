@@ -75,7 +75,7 @@ data class ModelInfo(
     val isOcr: Boolean
         get() = layoutFileName != null
 
-    /** MiniCPM5 (text) and MiniCPM-V-4.6 expose a thinking toggle. */
+    /** MiniCPM5 (text) and MiniCPM-V-4.6 expose a thinking toggle; V-4.7-1B root GGUF hard-disables thinking. */
     val supportsThinking: Boolean
         get() = isTextOnly || id == "minicpm-v-4_6-instruct"
 
@@ -111,6 +111,17 @@ data class ModelInfo(
 
     companion object {
         val AVAILABLE_MODELS = listOf(
+            // MiniCPM-V-4.7 1B: Spark Program S2 headline dense multimodal model (~1.8 GB total).
+            // Runs natively via llama.cpp-omni's minicpmv4_7 projector on arm64-v8a devices (>=4 GB RAM).
+            ModelInfo(
+                id = "minicpm-v-4_7-1b",
+                displayName = "MiniCPM-V-4.7-1B (Q4_K_M)",
+                descriptionResName = "model_desc_v47_1b",
+                ggufFileName = "MiniCPM-V-4_7-1B-Q4_K_M.gguf",
+                mmprojFileName = "mmproj-model-f16.gguf",
+                hfRepo = "openbmb/MiniCPM-V-4.7-1B-gguf",
+                msRepo = "OpenBMB/MiniCPM-V-4.7-1B-gguf"
+            ),
             ModelInfo(
                 id = "minicpm-v-4",
                 displayName = "MiniCPM-V-4 (Q4_K_M)",

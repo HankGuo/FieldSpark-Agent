@@ -19,6 +19,6 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.example.minicpm_v_demo", appContext.packageName)
+        assertEquals("com.tianchi.minicpmv", appContext.packageName)
     }
 }
