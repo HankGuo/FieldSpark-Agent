@@ -1,6 +1,6 @@
 // Fallback stub when Qualcomm QAIRT proprietary headers (qnn-include/) are absent.
-// Non-Qualcomm devices (e.g. Huawei Kirin 980 / P30 Pro) always use the ggml CPU
-// vision path, so returning unavailable here matches runtime behaviour identically.
+// Universal arm64-v8a CPU builds (e.g. Nokia X6 Snapdragon 636 baseline) always use the
+// ggml CPU vision path, so returning unavailable here matches runtime behaviour identically.
 
 #include "qnn_vit.h"
 

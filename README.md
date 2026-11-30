@@ -183,7 +183,6 @@ field-spark-agent/
 │   └── assets/                        # Nano Banana 插画、SVG 架构图与真机截图
 ├── tools/
 │   ├── install_on_android.sh          # 闲置安卓（Nokia X6 / 通用 arm64）一键安装脚本
-│   ├── install_on_p30pro.sh           # 兼容入口（转发至 install_on_android.sh）
 │   └── fpack_builder/                 # 离线知识包 .fpack 编译器 + IDF 单测 + 源 JSON
 └── MiniCPM-V-demo-Android/
     └── app/src/main/

@@ -3,9 +3,6 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APK_PATH="$ROOT_DIR/dist/FieldSpark-Android-arm64-debug.apk"
-if [[ ! -f "$APK_PATH" && -f "$ROOT_DIR/dist/FieldSpark-P30Pro-debug.apk" ]]; then
-  APK_PATH="$ROOT_DIR/dist/FieldSpark-P30Pro-debug.apk"
-fi
 PKG="com.tianchi.minicpmv"
 
 if [[ ! -f "$APK_PATH" ]]; then
@@ -20,7 +17,7 @@ adb devices -l
 DEVICE_COUNT=$(adb devices | awk 'NR>1 && $2=="device" {c++} END {print c+0}')
 if [[ "$DEVICE_COUNT" -eq 0 ]]; then
   echo ""
-  echo "未检测到通过 USB 连接的安卓设备（如 Nokia X6 / 华为 P30 Pro 等闲置 arm64 手机）。"
+  echo "未检测到通过 USB 连接的安卓设备（如 Nokia X6 等闲置 arm64 手机）。"
   echo "请按以下步骤操作："
   echo "  1. 在手机「设置 -> 关于手机 -> 连续点击版本号 7 次」开启开发者模式"
   echo "  2. 打开「开发者选项 -> USB 调试」并授权当前电脑"

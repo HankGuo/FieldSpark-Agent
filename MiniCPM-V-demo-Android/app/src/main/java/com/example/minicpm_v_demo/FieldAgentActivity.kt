@@ -58,7 +58,7 @@ import java.util.Locale
 
 /**
  * Primary FieldSpark Agent workbench for offline multimodal outdoor survey on Android
- * (tailored for Huawei P30 Pro / HarmonyOS 4 & compatible arm64-v8a devices).
+ * (tailored for baseline Nokia X6 & compatible arm64-v8a devices).
  */
 class FieldAgentActivity : AppCompatActivity() {
 
