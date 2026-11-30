@@ -21,6 +21,8 @@
     <!-- TTS: recording reference audio for voice cloning. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <!-- Android 17 NPU Manager requires this declaration for NPU access;
          QNN otherwise fails with "App lacks NPU usage permission". -->
@@ -56,16 +58,23 @@
             android:required="false" />
 
         <activity
-            android:name=".MainActivity"
+            android:name=".FieldAgentActivity"
             android:exported="true"
-            android:configChanges="locale|layoutDirection"
-            android:windowSoftInputMode="adjustResize">
+            android:configChanges="locale|layoutDirection|orientation|screenSize|keyboardHidden"
+            android:label="@string/field_app_title"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="locale|layoutDirection"
+            android:parentActivityName=".FieldAgentActivity"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ModelManagerActivity"
             android:exported="false"

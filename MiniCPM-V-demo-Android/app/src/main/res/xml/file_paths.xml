@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <cache-path name="ocr" path="ocr/" />
+    <cache-path name="field_camera" path="field_camera/" />
+    <files-path name="field_photos" path="field_photos/" />
+    <files-path name="field_exports" path="field_exports/" />
 </paths>

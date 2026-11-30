@@ -112,6 +112,17 @@ class ModelManagerActivity : AppCompatActivity() {
 
     private fun reloadSelectedModel() {
         val model = LlamaEngine.getSelectedModel(this)
+        if (model.isTts || model.isOcr) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                try { engine.unloadModel() } catch (_: Exception) {}
+                LlamaEngine.markModelSwitched(applicationContext)
+                withContext(Dispatchers.Main) {
+                    updateLoadButtonState()
+                    finish()
+                }
+            }
+            return
+        }
         val modelPath = LlamaEngine.modelPath(applicationContext)
 
         if (!File(modelPath).exists()) {

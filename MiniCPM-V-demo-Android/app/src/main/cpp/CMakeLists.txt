@@ -56,10 +56,17 @@ if(NOT DEFINED LLAMA_INSTALL_VERSION)
     set(LLAMA_INSTALL_VERSION "0.0.0")
 endif()
 
+if(EXISTS ${CMAKE_CURRENT_LIST_DIR}/qnn-include/QNN/QnnInterface.h)
+    set(QNN_VIT_SRC qnn_vit.cpp)
+else()
+    message(STATUS "qnn-include/ not present; compiling qnn_vit_stub.cpp (CPU fallback)")
+    set(QNN_VIT_SRC qnn_vit_stub.cpp)
+endif()
+
 add_library(${CMAKE_PROJECT_NAME} SHARED
         llama_jni.cpp
         omni_jni.cpp
-        qnn_vit.cpp
+        ${QNN_VIT_SRC}
         qnn_vit_jni.cpp)
 
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE

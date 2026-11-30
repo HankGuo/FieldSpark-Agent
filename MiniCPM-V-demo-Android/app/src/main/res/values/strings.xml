@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">MiniCPM-V-demo</string>
+    <string name="app_name">野巡智脑 · FieldSpark</string>
     <string name="app_title">MiniCPM-V</string>
     <string name="app_title_text">MiniCPM</string>
     <string name="welcome_title">Welcome to MiniCPM-V</string>
@@ -104,6 +104,7 @@
     <string name="thinking_process">思考过程</string>
 
     <!-- ModelInfo descriptions -->
+    <string name="model_desc_v47_1b">新一代高密端侧多模态模型，适合 P30 Pro 等旧旗舰 (1B, ≥4GB RAM)</string>
     <string name="model_desc_v4">轻量级多模态模型，支持图文理解 (4.1B)</string>
     <string name="model_desc_v46">新一代多模态模型，支持图文理解 (1.2B)</string>
     <string name="model_desc_minicpm5">轻量级纯文本模型 (1B)</string>
@@ -200,4 +201,30 @@
     <string name="ocr_status_block">第 %1$d / %2$d 页 · %3$s</string>
     <string name="ocr_status_done">识别完成</string>
     <string name="ocr_status_cancel">已取消</string>
+
+    <!-- FieldSpark Agent Workbench -->
+    <string name="field_app_title">野巡智脑 · FieldSpark</string>
+    <string name="field_subtitle">离线端侧多模态外业 Agent</string>
+    <string name="field_offline_badge">纯离线断网运行中</string>
+    <string name="field_online_badge">在线 · 可下载模型/更新包</string>
+    <string name="field_nav_models">模型管理</string>
+    <string name="field_nav_packs">知识库</string>
+    <string name="field_nav_ledger">台账 (%1$d)</string>
+    <string name="field_nav_more">原版功能</string>
+    <string name="field_mode_inspect">智能巡检 Agent</string>
+    <string name="field_mode_ocr">铭牌·记录卡 OCR</string>
+    <string name="field_btn_camera">相机实拍</string>
+    <string name="field_btn_gallery">相册选图</string>
+    <string name="field_btn_analyze">开始端侧识别</string>
+    <string name="field_btn_recheck_cam">补拍特写复查</string>
+    <string name="field_btn_save_ledger">写入巡检台账</string>
+    <string name="field_location_hint">点位/样方名（如：兴隆湖东岸栈道 03）</string>
+    <string name="field_note_hint">补充说明（可选，如：叶柄有气囊 / 硬度测试结果）</string>
+    <string name="field_btn_gps">定位</string>
+    <string name="field_photo_left_label">现场实拍</string>
+    <string name="field_photo_right_label">知识库标准对比</string>
+    <string name="field_pack_active">当前知识包：%1$s（%2$d 条）</string>
+    <string name="field_model_load_now">一键加载</string>
+    <string name="field_model_go_download">去下载/切换</string>
+    <string name="field_slice_label">切片:%1$d</string>
 </resources>
