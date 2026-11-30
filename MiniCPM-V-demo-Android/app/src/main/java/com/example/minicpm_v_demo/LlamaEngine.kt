@@ -373,7 +373,8 @@ class LlamaEngine private constructor(
         // any future callers can reuse the same mapping without re-grepping
         // model ids in three places.
         fun inferMinicpmvVersion(model: ModelInfo): Int = when (model.id) {
-            "minicpm-v-4_7-1b"       -> 472
+            "minicpm-v-4_7-1b",
+            "minicpm-v-4_7-1b-4x"    -> 472
             "minicpm-v-4_6-instruct" -> 46
             "minicpm-v-4"            -> 5
             // OCR 1.0 text tower is Qwen3.5. 471 folds the image into the

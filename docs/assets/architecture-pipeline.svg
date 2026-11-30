@@ -35,7 +35,7 @@
 
   <!-- Title Bar -->
   <text x="40" y="48" fill="#F8FAFC" font-size="22" font-weight="700">FieldSpark Agent · 100% 离线端侧多模态外业闭环架构</text>
-  <text x="40" y="74" fill="#94A3B8" font-size="13">Huawei P30 Pro (Kirin 980 · arm64-v8a · HarmonyOS 4) | MiniCPM-V-4.7-1B (Q4_K_M) + MiniCPM-OCR 1.0 | Zero-Cloud</text>
+  <text x="40" y="74" fill="#94A3B8" font-size="13">Nokia X6 (SD636 · Android 9 · 6GB) 最低下限真机穿透 | MiniCPM-V-4.7-1B (4x) + MiniCPM-OCR 1.0 | Zero-Cloud</text>
   <rect x="975" y="28" width="185" height="32" rx="16" fill="#064E3B" stroke="#10B981" stroke-width="1.2"/>
   <circle cx="996" cy="44" r="5" fill="#34D399"/>
   <text x="1010" y="49" fill="#ECFDF5" font-size="12" font-weight="700">AIRPLANE MODE READY</text>
@@ -44,8 +44,8 @@
   <rect x="38" y="112" width="195" height="218" rx="14" fill="url(#emeraldGrad)" stroke="#10B981" stroke-width="1.5"/>
   <text x="54" y="140" fill="#34D399" font-size="12" font-weight="700">STEP 01 · 现场采证</text>
   <text x="54" y="168" fill="#F8FAFC" font-size="17" font-weight="700">系统光学相机 / GPS</text>
-  <text x="54" y="196" fill="#CBD5E1" font-size="12">• 保留 P30 Pro 超微距与</text>
-  <text x="64" y="214" fill="#CBD5E1" font-size="12">5x 潜望光学变焦 ISP</text>
+  <text x="54" y="196" fill="#CBD5E1" font-size="12">• 保留原生相机光学微距与</text>
+  <text x="64" y="214" fill="#CBD5E1" font-size="12">长焦 ISP（兼容旧机高配机）</text>
   <text x="54" y="238" fill="#CBD5E1" font-size="12">• EXIF 转正 + 1280px 归一化</text>
   <text x="54" y="262" fill="#CBD5E1" font-size="12">• 卫星离线 GPS / 样方号</text>
   <rect x="54" y="284" width="163" height="28" rx="6" fill="#0F172A" stroke="#334155"/>

@@ -1,19 +1,19 @@
-# 野巡智脑 · FieldSpark Agent — 兴隆湖离线外业快速指南
+# 野巡智脑 · FieldSpark Agent — 闲置安卓离线外业快速指南
 
 > **开源致谢**：基于 [OpenBMB/MiniCPM-V-Apps](https://github.com/OpenBMB/MiniCPM-V-Apps)（及推理底座 [tc-mb/llama.cpp-omni](https://github.com/tc-mb/llama.cpp-omni)）二次开发，遵循 MIT 协议开源。
 
 ---
 
-## 一、设计定位与断网闭环
+## 一、设计定位与硬件下限穿透逻辑
 
 1. **真实断网刚需**：在林区、湿地、矿区与野外调研现场开启飞行模式物理断网运行，彻底消除云端依赖与流量账单。
-2. **双模型端侧协同**：在 Android `arm64-v8a`（针对 2019 年闲置 **华为 P30 Pro · 麒麟 980 + 8GB RAM + IP68 防水 + 鸿蒙 4 APK 兼容** 实机工况优化）端侧原生接入：
-   - **`MiniCPM-V 4.7 1B (Q4_K_M)`**（新增 JNI `472` ChatML deferred-image 适配，负责视觉特征抽取与候选闭卷比对）
-   - **`MiniCPM-OCR 1.0`**（负责植物科普铭牌、采样编号卡的端侧高精度文字提取）
+2. **以 2018 年 Nokia X6 实体机作为下限验证标尺**：
+   - 在 **Nokia X6（TA-1099 / 骁龙 636 ARMv8.0-A 无 `dotprod/fp16` / 6GB RAM / Android 9）** 上完成了真机无 Mock 全闭环实测：自动命中 `ggml-cpu baseline` 零崩溃，通过 `n_ubatch = 512`（将 `CPU compute buffer` 从 `1962.24 MiB` 压降至 **`490.56 MiB`**）与 OpenBMB 官方 `4x` 轻量视觉投影（总计仅 **`1.46 GiB`**）稳健运行。
+   - **向下兼容即向上通吃**：既然 8 年前入门级旧机都能跑通基础闭环，任何更强硬件（2019+ 带 `dotprod/fp16/i8mm` 的闲置旧旗舰或中端安卓机）均可直接获得数倍加速。
 3. **五步工程闭环而非聊天框**：
    - **① 端侧感知**：先客观提取结构化视觉特征，不强行猜名；
-   - **② 离线知识包检索**：从便携式 `.fpack` SQLite B-Tree（CJK 双字/三字 + 平滑 IDF 加权，零 FTS5 兼容隐患）召回 Top-3 候选及易混区分规则；
-   - **③ 闭卷对比与边界克制**：识别清晰确认 → 正常入库；入侵/病虫害 → 标红 `ANOMALY_ALERT`；画质模糊或缺乏鉴别细节（如看不清叶柄浮囊、岩石硬度）→ 自动触发 **`NEED_RECHECK` 主动追问补拍/人工特征确认**；未命中知识库 → 克制标记 `UNKNOWN_FOR_EXPERT` 拒答不瞎编；
+   - **② 离线知识包检索**：从便携式 `.fpack` SQLite B-Tree（CJK 双字/三字 + 平滑 IDF 加权，零 FTS5 兼容隐患，实测兼容 Android 9）召回 Top 候选及易混区分规则；
+   - **③ KV 复用对比与边界克制**：二阶段直接继承一阶段图像 KV Cache 免除重复 ViT 编码；识别入侵/病虫害 → 标红 `ANOMALY_ALERT`；证据不足 → 触发 **`NEED_RECHECK` 主动追问补拍/人工特征确认**；未命中知识库 → 克制标记 `UNKNOWN_FOR_EXPERT` 拒答不瞎编；
    - **④ 缺项核验与台账交付**：自动检测点位/GPS 缺项，保存存证照片并一键导出 **UTF-8 BOM Excel CSV** 与 **Markdown 巡检报告**。
 
 ---
@@ -36,12 +36,17 @@ python3 tools/fpack_builder/build_fpack.py \
 
 ---
 
-## 三、成都兴隆湖户外实地自测流程
+## 三、闲置安卓一键装机与实地测试步骤
 
-1. **飞行模式就绪**：华为 P30 Pro 安装 APK 并加载 `MiniCPM-V-4.7-1B (Q4_K_M)` 后开启「飞行模式」，顶部状态栏变绿显示 `Offline Airplane Mode`。
-2. **场景 A（追问鉴伪 + 入侵预警）**：拍摄湖岸水生植物远景 → 候选「梭鱼草 / 凤眼莲」触发 `NEED_RECHECK` → 贴近超微距补拍叶柄膨大浮囊或勾选人工鉴别特征 → 转为 `ANOMALY_ALERT` 写入台账。
-3. **场景 B（标牌接力归档）**：切换「Sign / Card OCR」拍摄科普挂牌或样方桩编号卡，自动关联水杉等知识档案。
-4. **场景 C（越界拒答 + 导出交付）**：拍摄知识库外物种，确认拦截标记为 `UNKNOWN_FOR_EXPERT`（待专家复核）；打开「Ledger」一键导出 CSV / Markdown 日报。
+```bash
+chmod +x tools/install_on_android.sh
+./tools/install_on_android.sh
+```
+
+1. **下载与加载模型**：首次在 Wi-Fi 下点击右上角「模型管理」：
+   - 老旧 / 剩余存储吃紧机型（如 Nokia X6）：选择 **`MiniCPM-V-4.7-1B (4x 轻量版)`**（约 `1.46 GiB`）；
+   - 中高端或空间充足机型：可选标准版 **`MiniCPM-V-4.7-1B (Q4_K_M)`**（约 `1.67 GiB`）及 **`MiniCPM-OCR 1.0`**。
+2. **开启飞行模式实测**：顶部状态栏变绿显示 `Offline Airplane Mode`，零流量下完成拍照识别、人机鉴别勾选与 CSV/Markdown 台账导出。
 
 ---
 

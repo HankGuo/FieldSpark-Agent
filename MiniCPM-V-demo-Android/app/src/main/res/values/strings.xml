@@ -104,7 +104,8 @@
     <string name="thinking_process">思考过程</string>
 
     <!-- ModelInfo descriptions -->
-    <string name="model_desc_v47_1b">新一代高密端侧多模态模型，适合 P30 Pro 等旧旗舰 (1B, ≥4GB RAM)</string>
+    <string name="model_desc_v47_1b">高密端侧多模态标准版，适合主流闲置安卓设备 (1B, ~1.67 GB)</string>
+    <string name="model_desc_v47_1b_4x">4x 轻量视觉投影版，省 200MB 空间，适配 Nokia X6 等老旧机型 (1B, ~1.46 GB)</string>
     <string name="model_desc_v4">轻量级多模态模型，支持图文理解 (4.1B)</string>
     <string name="model_desc_v46">新一代多模态模型，支持图文理解 (1.2B)</string>
     <string name="model_desc_minicpm5">轻量级纯文本模型 (1B)</string>

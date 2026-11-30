@@ -111,7 +111,7 @@ data class ModelInfo(
 
     companion object {
         val AVAILABLE_MODELS = listOf(
-            // MiniCPM-V-4.7 1B: compact dense multimodal model (~1.8 GB total).
+            // MiniCPM-V-4.7 1B: compact dense multimodal model (~1.67 GB standard / ~1.46 GB 4x lite).
             // Runs natively via llama.cpp-omni's minicpmv4_7 projector on arm64-v8a devices (>=4 GB RAM).
             ModelInfo(
                 id = "minicpm-v-4_7-1b",
@@ -119,6 +119,15 @@ data class ModelInfo(
                 descriptionResName = "model_desc_v47_1b",
                 ggufFileName = "MiniCPM-V-4_7-1B-Q4_K_M.gguf",
                 mmprojFileName = "mmproj-model-f16.gguf",
+                hfRepo = "openbmb/MiniCPM-V-4.7-1B-gguf",
+                msRepo = "OpenBMB/MiniCPM-V-4.7-1B-gguf"
+            ),
+            ModelInfo(
+                id = "minicpm-v-4_7-1b-4x",
+                displayName = "MiniCPM-V-4.7-1B (4x 轻量版)",
+                descriptionResName = "model_desc_v47_1b_4x",
+                ggufFileName = "MiniCPM-V-4_7-1B-Q4_K_M.gguf",
+                mmprojFileName = "mmproj-model-f16-4x.gguf",
                 hfRepo = "openbmb/MiniCPM-V-4.7-1B-gguf",
                 msRepo = "OpenBMB/MiniCPM-V-4.7-1B-gguf"
             ),

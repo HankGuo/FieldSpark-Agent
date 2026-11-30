@@ -93,6 +93,11 @@ class FieldSparkUnitTests {
         assertEquals(false, v47.supportsThinking)
         assertEquals(472, LlamaEngine.inferMinicpmvVersion(v47))
 
+        val v47Lite = ModelInfo.AVAILABLE_MODELS.find { it.id == "minicpm-v-4_7-1b-4x" }
+        assertNotNull(v47Lite)
+        assertEquals("mmproj-model-f16-4x.gguf", v47Lite!!.mmprojFileName)
+        assertEquals(472, LlamaEngine.inferMinicpmvVersion(v47Lite))
+
         val ocr = ModelInfo.AVAILABLE_MODELS.first { it.id == "minicpm-ocr-1.0" }
         assertEquals(471, LlamaEngine.inferMinicpmvVersion(ocr))
 

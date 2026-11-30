@@ -3,6 +3,7 @@ package com.example.minicpm_v_demo.realmodel
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.example.minicpm_v_demo.CpuFeatures
 import com.example.minicpm_v_demo.LlamaEngine
 import com.example.minicpm_v_demo.LlamaState
 import com.example.minicpm_v_demo.field.DecisionVerdict
@@ -66,14 +67,16 @@ class RealOnDeviceModelTest {
         }
         if (settled is LlamaState.Error) throw settled.exception
         if (settled !is LlamaState.ModelReady) {
-            Log.i(TAG, "Loading REAL MiniCPM-V-4.7-1B GGUF (${modelFile.length()} bytes) + mmproj (${mmprojFile.length()} bytes)...")
+            val sliceCap = if (CpuFeatures.hasDotprod) 2 else 1
+            Log.i(TAG, "Loading REAL MiniCPM-V-4.7-1B GGUF (${modelFile.length()} bytes) + mmproj (${mmprojFile.length()} bytes), sliceCap=$sliceCap, nUbatch=512...")
             engine.loadModel(
                 pathToModel = modelFile.absolutePath,
                 pathToMmproj = mmprojFile.absolutePath,
-                imageMaxSliceNums = 2,
+                imageMaxSliceNums = sliceCap,
                 temperature = 0.15f,
                 topK = 20,
                 topP = 0.9f,
+                nUbatch = 512,
             )
             Log.i(TAG, "REAL MiniCPM-V-4.7-1B loaded! vision=${engine.isVisionSupported}")
         }
@@ -98,6 +101,7 @@ class RealOnDeviceModelTest {
         val ocrBackend = OcrEngineBackend(ctx, engine)
         val orchestrator = FieldAgentOrchestrator(visionBackend, ocrBackend, repo)
         assertTrue("Real LlamaVisionBackend must be ready", visionBackend.isReady())
+        val sliceCap = if (CpuFeatures.hasDotprod) 2 else 1
 
         // 1. Real Eichhornia crassipes (凤眼莲 / 水葫芦) field photograph
         val hyacinthBytes = File(realDir, "hyacinth_real.jpg").readBytes()
@@ -106,8 +110,8 @@ class RealOnDeviceModelTest {
             mode = InspectionMode.AUTO_INSPECT,
             locationLabel = "兴隆湖东岸栈道03",
             hasGpsCoordinates = false,
-            initialSliceCap = 2,
-            verifySliceCap = 2,
+            initialSliceCap = sliceCap,
+            verifySliceCap = sliceCap,
         )
         Log.i(TAG, "[CASE 1 Hyacinth] obs=${hyacinthRes.observation?.rawResponse}")
         Log.i(TAG, "[CASE 1 Hyacinth] candidates=${hyacinthRes.candidates.map { "${it.entry.id}:${"%.2f".format(it.score)}" }}")
@@ -144,8 +148,8 @@ class RealOnDeviceModelTest {
             mode = InspectionMode.AUTO_INSPECT,
             locationLabel = "兴隆湖保育林带08",
             hasGpsCoordinates = false,
-            initialSliceCap = 2,
-            verifySliceCap = 2,
+            initialSliceCap = sliceCap,
+            verifySliceCap = sliceCap,
         )
         Log.i(TAG, "[CASE 2 Metasequoia] obs=${metaRes.observation?.rawResponse}")
         Log.i(TAG, "[CASE 2 Metasequoia] candidates=${metaRes.candidates.map { "${it.entry.id}:${"%.2f".format(it.score)}" }}")
@@ -167,6 +171,8 @@ class RealOnDeviceModelTest {
             mode = InspectionMode.SIGN_OCR,
             locationLabel = "兴隆湖科普牌08",
             hasGpsCoordinates = false,
+            initialSliceCap = sliceCap,
+            verifySliceCap = sliceCap,
         )
         Log.i(TAG, "[CASE 3 SignOCR] ocrText=${signRes.ocrText}")
         Log.i(TAG, "[CASE 3 SignOCR] verdict=${signRes.verdict} matched=${signRes.matchedEntry?.id}")
@@ -181,8 +187,8 @@ class RealOnDeviceModelTest {
             mode = InspectionMode.AUTO_INSPECT,
             locationLabel = "兴隆湖草丛09",
             hasGpsCoordinates = false,
-            initialSliceCap = 2,
-            verifySliceCap = 2,
+            initialSliceCap = sliceCap,
+            verifySliceCap = sliceCap,
         )
         Log.i(TAG, "[CASE 4 OOD] obs=${oodRes.observation?.rawResponse}")
         Log.i(TAG, "[CASE 4 OOD] candidates=${oodRes.candidates.map { "${it.entry.id}:${"%.2f".format(it.score)}" }}")

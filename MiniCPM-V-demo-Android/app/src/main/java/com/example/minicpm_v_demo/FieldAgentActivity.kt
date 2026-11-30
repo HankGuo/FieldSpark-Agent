@@ -104,7 +104,11 @@ class FieldAgentActivity : AppCompatActivity() {
     private lateinit var networkMonitor: NetworkStatusMonitor
 
     private var currentMode: InspectionMode = InspectionMode.AUTO_INSPECT
-    private var currentSliceCap: Int = FieldAgentOrchestrator.DEFAULT_INITIAL_SLICE_CAP
+    private var currentSliceCap: Int = if (CpuFeatures.hasDotprod) {
+        FieldAgentOrchestrator.DEFAULT_INITIAL_SLICE_CAP
+    } else {
+        1
+    }
     private var primaryImageBytes: ByteArray? = null
     private var recheckImageBytes: ByteArray? = null
     private var currentGeo: GeoSnapshot = GeoSnapshot(null, null, null, "待获取")
@@ -431,6 +435,7 @@ class FieldAgentActivity : AppCompatActivity() {
                 temperature = 0.15f,
                 topK = 20,
                 topP = 0.9f,
+                nUbatch = 512,
             )
         }
         activeLoadedModelId = model.id

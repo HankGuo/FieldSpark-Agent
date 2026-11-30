@@ -48,7 +48,7 @@
   <!-- Right Chart: Real KV-Cache Reuse + Slice Speedup -->
   <rect x="618" y="92" width="544" height="284" rx="14" fill="#0F172A" stroke="#334155"/>
   <text x="638" y="122" fill="#E2E8F0" font-size="15" font-weight="700">4 组全真实端到端测试总耗时优化（arm64 模拟器实测）</text>
-  <text x="638" y="142" fill="#64748B" font-size="11">说明：以下为虚拟化 CPU 端全套 4 图耗时对比；真机麒麟 980 将显著更快</text>
+  <text x="638" y="142" fill="#64748B" font-size="11">arm64 模拟器 4 图演进；Nokia X6 (SD636) 实体机同步零崩溃跑通全闭环</text>
 
   <!-- Run 1: 1673.1s -->
   <text x="638" y="182" fill="#CBD5E1" font-size="12">基线版（Stage 1/2 重复编码）</text>
@@ -65,7 +65,7 @@
   <rect x="638" y="312" width="153" height="24" rx="5" fill="#10B981"/>
   <text x="799" y="329" fill="#6EE7B7" font-size="12" font-weight="700">579.8s (整体提速 2.88x)</text>
 
-  <text x="638" y="362" fill="#94A3B8" font-size="11">内存占用实测（MiniCPM-V-4.7-1B Q4_K_M + mmproj-f16）：~1385 MiB 宿主内存</text>
+  <text x="638" y="362" fill="#94A3B8" font-size="11">Nokia X6 真机优化：n_ubatch=512 使 compute buffer 1962→491 MiB (省 1.47G)</text>
 
   <text x="38" y="396" fill="#64748B" font-size="11">Source: logs verified from RealOnDeviceModelTest &amp; llama-mtmd-cli (2026-11-30)</text>
 </svg>

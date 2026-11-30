@@ -101,7 +101,8 @@
     <string name="thinking_process">Thinking</string>
 
     <!-- ModelInfo descriptions -->
-    <string name="model_desc_v47_1b">Compact on-device multimodal model, ideal for P30 Pro / older phones (1B)</string>
+    <string name="model_desc_v47_1b">Compact on-device multimodal model for idle Android phones (1B, ~1.67 GB)</string>
+    <string name="model_desc_v47_1b_4x">Lightweight 4x vision projector (~1.46 GB), tuned for legacy phones like Nokia X6</string>
     <string name="model_desc_v4">Lightweight multimodal model with image understanding (4.1B)</string>
     <string name="model_desc_v46">Next-gen multimodal model with image understanding (1.2B)</string>
     <string name="model_desc_minicpm5">Lightweight text-only model (1B)</string>
