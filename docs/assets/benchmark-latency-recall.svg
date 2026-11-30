@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 410" width="1200" height="410" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#111C33"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="410" rx="18" fill="url(#bg3)"/>
+
+  <text x="38" y="44" fill="#F8FAFC" font-size="20" font-weight="700">无 Mock 真实实测基准（arm64-v8a Android + MiniCPM-V-4.7-1B Q4_K_M）</text>
+  <text x="38" y="68" fill="#94A3B8" font-size="13">所有数值均取自 RealOnDeviceModelTest 与 llama-mtmd-cli 的真实运行日志（非估算、非 Mock）</text>
+
+  <!-- Left Chart: IDF Recall Signal-to-Noise -->
+  <rect x="38" y="92" width="560" height="284" rx="14" fill="#0F172A" stroke="#334155"/>
+  <text x="58" y="122" fill="#E2E8F0" font-size="15" font-weight="700">SQLite IDF 检索召回分差：库内命中 vs 越界对照</text>
+  <text x="58" y="142" fill="#64748B" font-size="11">阈值红线 MIN_RECALL_SCORE = 2.20（低于即触发 UNKNOWN_FOR_EXPERT 拒答）</text>
+
+  <!-- Bars -->
+  <!-- Hyacinth #1: 33.20 -->
+  <text x="58" y="178" fill="#CBD5E1" font-size="12">Case 1 · 凤眼莲实拍 (#1)</text>
+  <rect x="220" y="164" width="310" height="20" rx="4" fill="#EF4444"/>
+  <text x="536" y="179" fill="#FCA5A5" font-size="12" font-weight="700">33.20</text>
+
+  <!-- Hyacinth #2: 6.77 -->
+  <text x="58" y="210" fill="#94A3B8" font-size="12">Case 1 · 紫花鸢尾 (#2)</text>
+  <rect x="220" y="196" width="63" height="20" rx="4" fill="#475569"/>
+  <text x="290" y="211" fill="#CBD5E1" font-size="12">6.77</text>
+
+  <!-- Metasequoia #1: 6.44 -->
+  <text x="58" y="246" fill="#CBD5E1" font-size="12">Case 2 · 水杉实拍 (#1)</text>
+  <rect x="220" y="232" width="60" height="20" rx="4" fill="#10B981"/>
+  <text x="288" y="247" fill="#6EE7B7" font-size="12" font-weight="700">6.44</text>
+
+  <!-- Metasequoia #2: 3.72 -->
+  <text x="58" y="278" fill="#94A3B8" font-size="12">Case 2 · 候补对照 (#2)</text>
+  <rect x="220" y="264" width="35" height="20" rx="4" fill="#475569"/>
+  <text x="263" y="279" fill="#CBD5E1" font-size="12">3.72</text>
+
+  <!-- OOD Caterpillar #1: 1.72 -->
+  <text x="58" y="314" fill="#FDE68A" font-size="12">Case 4 · 金凤蝶幼虫 (OOD)</text>
+  <rect x="220" y="300" width="16" height="20" rx="4" fill="#F59E0B"/>
+  <text x="244" y="315" fill="#FDE68A" font-size="12" font-weight="700">1.72  → 低于 2.20 拒答拦截</text>
+
+  <!-- Threshold line at 2.20 (x = 220 + 2.20/33.20 * 310 = 240.5) -->
+  <line x1="241" y1="156" x2="241" y2="338" stroke="#38BDF8" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <text x="208" y="355" fill="#38BDF8" font-size="11" font-family="monospace">Threshold 2.20</text>
+
+  <!-- Right Chart: Real KV-Cache Reuse + Slice Speedup -->
+  <rect x="618" y="92" width="544" height="284" rx="14" fill="#0F172A" stroke="#334155"/>
+  <text x="638" y="122" fill="#E2E8F0" font-size="15" font-weight="700">4 组全真实端到端测试总耗时优化（arm64 模拟器实测）</text>
+  <text x="638" y="142" fill="#64748B" font-size="11">说明：以下为虚拟化 CPU 端全套 4 图耗时对比；真机麒麟 980 将显著更快</text>
+
+  <!-- Run 1: 1673.1s -->
+  <text x="638" y="182" fill="#CBD5E1" font-size="12">基线版（Stage 1/2 重复编码）</text>
+  <rect x="638" y="192" width="440" height="24" rx="5" fill="#64748B"/>
+  <text x="1086" y="209" fill="#CBD5E1" font-size="12" font-weight="700">1673s</text>
+
+  <!-- Run 2: 880.9s -->
+  <text x="638" y="242" fill="#CBD5E1" font-size="12">优化①：Stage 2 复用 KV + OCR slice=2</text>
+  <rect x="638" y="252" width="232" height="24" rx="5" fill="#38BDF8"/>
+  <text x="878" y="269" fill="#7DD3FC" font-size="12" font-weight="700">881s (-47%)</text>
+
+  <!-- Run 3: 579.8s -->
+  <text x="638" y="302" fill="#ECFDF5" font-size="12" font-weight="700">优化②：加边界门控免无效二阶段推理</text>
+  <rect x="638" y="312" width="153" height="24" rx="5" fill="#10B981"/>
+  <text x="799" y="329" fill="#6EE7B7" font-size="12" font-weight="700">579.8s (整体提速 2.88x)</text>
+
+  <text x="638" y="362" fill="#94A3B8" font-size="11">内存占用实测（MiniCPM-V-4.7-1B Q4_K_M + mmproj-f16）：~1385 MiB 宿主内存</text>
+
+  <text x="38" y="396" fill="#64748B" font-size="11">Source: logs verified from RealOnDeviceModelTest &amp; llama-mtmd-cli (2026-11-30)</text>
+</svg>

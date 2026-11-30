@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#111C33"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#059669" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0284C7" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="amberGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#D97706" stop-opacity="0.08"/>
+    </linearGradient>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="460" rx="18" fill="url(#bg)"/>
+  <g opacity="0.08" stroke="#94A3B8" stroke-width="1">
+    <path d="M0 80 H1200 M0 160 H1200 M0 240 H1200 M0 320 H1200 M0 400 H1200"/>
+    <path d="M120 0 V460 M240 0 V460 M360 0 V460 M480 0 V460 M600 0 V460 M720 0 V460 M840 0 V460 M960 0 V460 M1080 0 V460"/>
+  </g>
+
+  <!-- Title Bar -->
+  <text x="40" y="48" fill="#F8FAFC" font-size="22" font-weight="700">FieldSpark Agent · 100% 离线端侧多模态外业闭环架构</text>
+  <text x="40" y="74" fill="#94A3B8" font-size="13">Huawei P30 Pro (Kirin 980 · arm64-v8a · HarmonyOS 4) | MiniCPM-V-4.7-1B (Q4_K_M) + MiniCPM-OCR 1.0 | Zero-Cloud</text>
+  <rect x="975" y="28" width="185" height="32" rx="16" fill="#064E3B" stroke="#10B981" stroke-width="1.2"/>
+  <circle cx="996" cy="44" r="5" fill="#34D399"/>
+  <text x="1010" y="49" fill="#ECFDF5" font-size="12" font-weight="700">AIRPLANE MODE READY</text>
+
+  <!-- Step 1: Capture -->
+  <rect x="38" y="112" width="195" height="218" rx="14" fill="url(#emeraldGrad)" stroke="#10B981" stroke-width="1.5"/>
+  <text x="54" y="140" fill="#34D399" font-size="12" font-weight="700">STEP 01 · 现场采证</text>
+  <text x="54" y="168" fill="#F8FAFC" font-size="17" font-weight="700">系统光学相机 / GPS</text>
+  <text x="54" y="196" fill="#CBD5E1" font-size="12">• 保留 P30 Pro 超微距与</text>
+  <text x="64" y="214" fill="#CBD5E1" font-size="12">5x 潜望光学变焦 ISP</text>
+  <text x="54" y="238" fill="#CBD5E1" font-size="12">• EXIF 转正 + 1280px 归一化</text>
+  <text x="54" y="262" fill="#CBD5E1" font-size="12">• 卫星离线 GPS / 样方号</text>
+  <rect x="54" y="284" width="163" height="28" rx="6" fill="#0F172A" stroke="#334155"/>
+  <text x="135.5" y="302" text-anchor="middle" fill="#6EE7B7" font-size="11" font-family="monospace">TakePicture + EXIF</text>
+
+  <line x1="233" y1="221" x2="265" y2="221" stroke="#38BDF8" stroke-width="2.5" marker-end="url(#arrowCyan)"/>
+
+  <!-- Step 2: Perception (JNI 472 / 471) -->
+  <rect x="272" y="112" width="218" height="218" rx="14" fill="url(#cyanGrad)" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="288" y="140" fill="#38BDF8" font-size="12" font-weight="700">STEP 02 · 端侧特征感知</text>
+  <text x="288" y="168" fill="#F8FAFC" font-size="17" font-weight="700">MiniCPM-V-4.7-1B</text>
+  <text x="288" y="196" fill="#CBD5E1" font-size="12">• llama.cpp-omni C++ JNI</text>
+  <text x="288" y="216" fill="#CBD5E1" font-size="12">• v=472 延迟图入 user turn</text>
+  <text x="288" y="236" fill="#CBD5E1" font-size="12">• 可调视觉切片 Slice (1~6)</text>
+  <text x="288" y="256" fill="#CBD5E1" font-size="12">• 双路接力 MiniCPM-OCR 1.0</text>
+  <rect x="288" y="284" width="186" height="28" rx="6" fill="#0F172A" stroke="#334155"/>
+  <text x="298" y="302" fill="#7DD3FC" font-size="11" font-family="monospace">temp=0.15 | JSON容错抽取</text>
+
+  <line x1="490" y1="221" x2="522" y2="221" stroke="#F59E0B" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+
+  <!-- Step 3: Local .fpack Knowledge Recall -->
+  <rect x="529" y="112" width="218" height="218" rx="14" fill="url(#amberGrad)" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="545" y="140" fill="#FBBF24" font-size="12" font-weight="700">STEP 03 · 离线知识包检索</text>
+  <text x="545" y="168" fill="#F8FAFC" font-size="17" font-weight="700">.fpack SQLite IDF</text>
+  <text x="545" y="196" fill="#CBD5E1" font-size="12">• CJK 二字/三字 + 逆文档加权</text>
+  <text x="545" y="216" fill="#CBD5E1" font-size="12">• 纯 B-Tree 零 FTS5 依赖</text>
+  <text x="545" y="236" fill="#CBD5E1" font-size="12">• Zip-Slip + SHA-256 校验</text>
+  <text x="545" y="256" fill="#CBD5E1" font-size="12">• 湿地18条 / 地质10条秒切</text>
+  <rect x="545" y="284" width="186" height="28" rx="6" fill="#0F172A" stroke="#334155"/>
+  <text x="556" y="302" fill="#FDE68A" font-size="11" font-family="monospace">MIN_RECALL_SCORE = 2.2</text>
+
+  <line x1="747" y1="221" x2="779" y2="221" stroke="#10B981" stroke-width="2.5" marker-end="url(#arrowEmerald)"/>
+
+  <!-- Step 4: Closed-Book Verification & KV Cache Reuse -->
+  <rect x="786" y="112" width="205" height="218" rx="14" fill="url(#cyanGrad)" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="802" y="140" fill="#38BDF8" font-size="12" font-weight="700">STEP 04 · 闭卷对比终判</text>
+  <text x="802" y="168" fill="#F8FAFC" font-size="17" font-weight="700">KV 复用 + 边界克制</text>
+  <text x="802" y="196" fill="#CBD5E1" font-size="12">• 复用 Stage 1 图像 KV Cache</text>
+  <text x="812" y="214" fill="#CBD5E1" font-size="12">免重复 ViT 编码提速 ~2x</text>
+  <text x="802" y="238" fill="#CBD5E1" font-size="12">• 画质/置信门控防瞎猜</text>
+  <text x="802" y="258" fill="#CBD5E1" font-size="12">• 触发 NEED_RECHECK 追问</text>
+  <rect x="802" y="284" width="173" height="28" rx="6" fill="#0F172A" stroke="#334155"/>
+  <text x="810" y="302" fill="#7DD3FC" font-size="11" font-family="monospace">continueConversation()</text>
+
+  <line x1="991" y1="221" x2="1018" y2="221" stroke="#10B981" stroke-width="2.5" marker-end="url(#arrowEmerald)"/>
+
+  <!-- Step 5: Ledger & Export -->
+  <rect x="1024" y="112" width="142" height="218" rx="14" fill="url(#emeraldGrad)" stroke="#10B981" stroke-width="1.5"/>
+  <text x="1038" y="140" fill="#34D399" font-size="12" font-weight="700">STEP 05 · 交付</text>
+  <text x="1038" y="168" fill="#F8FAFC" font-size="17" font-weight="700">台账与报告</text>
+  <text x="1038" y="198" fill="#CBD5E1" font-size="12">• 缺项强制拦截</text>
+  <text x="1038" y="220" fill="#CBD5E1" font-size="12">• 存证双图归档</text>
+  <text x="1038" y="242" fill="#CBD5E1" font-size="12">• UTF-8 BOM CSV</text>
+  <text x="1038" y="264" fill="#CBD5E1" font-size="12">• Markdown 日报</text>
+  <rect x="1038" y="284" width="114" height="28" rx="6" fill="#0F172A" stroke="#334155"/>
+  <text x="1048" y="302" fill="#6EE7B7" font-size="11" font-family="monospace">FileProvider</text>
+
+  <!-- Recheck Loop Return Arrow -->
+  <path d="M 888 330 L 888 386 Q 888 402 872 402 L 150 402 Q 134 402 134 386 L 134 338" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrowAmber)"/>
+  <rect x="282" y="384" width="460" height="34" rx="17" fill="#1E293B" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="512" y="405" text-anchor="middle" fill="#FDE68A" font-size="12" font-weight="600">Agent 闭环复查：NEED_RECHECK → 引导补拍高切片微距或人工鉴别勾选</text>
+
+  <text x="40" y="442" fill="#64748B" font-size="11">基于 OpenBMB/MiniCPM-V-Apps 与 llama.cpp-omni 二次开发 · 零云端请求、零 API 账单、全链路本地可复现</text>
+</svg>
