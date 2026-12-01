@@ -355,11 +355,12 @@ class FieldAgentActivity : AppCompatActivity() {
         val model = LlamaEngine.getSelectedModel(this)
         val exists = LlamaEngine.modelsExist(this)
         val state = engine.state.value
+        val simdTag = CpuFeatures.bestGgmlCpuVariant() ?: "baseline"
         val statusText = when {
-            state is LlamaState.ModelReady -> "${model.displayName} · 本地已加载就绪"
-            state is LlamaState.LoadingModel -> "${model.displayName} · 正在加载…"
-            state is LlamaState.Initializing -> "正在初始化本地推理引擎…"
-            exists -> "${model.displayName} · 模型已下载（待加载）"
+            state is LlamaState.ModelReady -> "${model.displayName} · 本地已加载就绪 [$simdTag]"
+            state is LlamaState.LoadingModel -> "${model.displayName} · 正在加载 [$simdTag]…"
+            state is LlamaState.Initializing -> "正在初始化本地推理引擎 [$simdTag]…"
+            exists -> "${model.displayName} · 模型已下载 [$simdTag]"
             else -> "${model.displayName} · 未下载（请联网先下载约1.8GB模型）"
         }
         tvModelStatusSummary.text = statusText

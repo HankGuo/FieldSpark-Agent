@@ -15,12 +15,14 @@ object CpuFeatures {
     val hasFp16: Boolean get() = "fphp" in features
 
     /**
-     * Returns the best available ggml-cpu library name for the current CPU.
-     * The returned string can be passed to [System.load] after prepending
-     * the native library directory and "lib" prefix.
+     * Returns the best available ggml-cpu library name for the current CPU:
+     * - "v86": ARMv8.6-A+ (dotprod + fp16 + i8mm + bf16, e.g. Snapdragon 8 Gen 2+)
+     * - "v82": ARMv8.2-A+ (dotprod + fp16 + KleidiAI neon_dotprod, e.g. Huawei P30 Pro Kirin 980 / SD 855-870)
+     * - null : baseline ARMv8.0-A (safe on legacy chips without dotprod/fp16, e.g. Nokia X6 SD 636)
      */
     fun bestGgmlCpuVariant(): String? {
         if (hasI8mm && hasBf16) return "v86"
+        if (hasDotprod && hasFp16) return "v82"
         return null
     }
 

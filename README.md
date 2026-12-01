@@ -5,9 +5,9 @@
 > **开源致谢与二次开发声明**：本项目基于 **[OpenBMB/MiniCPM-V-Apps](https://github.com/OpenBMB/MiniCPM-V-Apps)**（及其推理底座 **[tc-mb/llama.cpp-omni](https://github.com/tc-mb/llama.cpp-omni)**）进行二次开发，严格遵循原项目 **MIT License**。原项目跨端总览文档已完整保留在 [`docs/UPSTREAM_README.md`](docs/UPSTREAM_README.md) 与 [`docs/UPSTREAM_README_zh.md`](docs/UPSTREAM_README_zh.md)。
 
 [![Engine](https://img.shields.io/badge/OpenBMB-MiniCPM--V--4.7--1B_(4x)_%2B_OCR_1.0-10B981?style=flat-square)](https://github.com/OpenBMB/MiniCPM-V-Apps)
-[![Runtime](https://img.shields.io/badge/Runtime-llama.cpp--omni_%7C_Offline_Zero_Cloud-38BDF8?style=flat-square)](https://github.com/tc-mb/llama.cpp-omni)
-[![Verified Floor](https://img.shields.io/badge/Verified_Floor-Nokia_X6_(SD636_%7C_6GB_%7C_Android_9)-0F172A?style=flat-square)](docs/HARDWARE_EVALUATION.md)
-[![Tests](https://img.shields.io/badge/Unmocked_Real_GGUF-Nokia_X6_Physical_%2B_35_Unit_%2B_7_E2E-F59E0B?style=flat-square)](#四零-mock-实机穿透与量化基准测试)
+[![Runtime](https://img.shields.io/badge/Runtime-3--Tier_SIMD_(baseline%2Fv82%2Fv86)_%7C_Offline-38BDF8?style=flat-square)](https://github.com/tc-mb/llama.cpp-omni)
+[![Verified Devices](https://img.shields.io/badge/Real_Devices-Nokia_X6_(SD636)_%2B_P30_Pro_(Kirin_980)-0F172A?style=flat-square)](docs/HARDWARE_EVALUATION.md)
+[![Tests](https://img.shields.io/badge/Unmocked_Real_GGUF-Dual_Phone_%2B_35_Unit_%2B_3_Packs-F59E0B?style=flat-square)](#四零-mock-实机穿透与量化基准测试)
 [![License](https://img.shields.io/badge/License-MIT-94A3B8?style=flat-square)](LICENSE)
 
 <p align="center">
@@ -16,7 +16,7 @@
 
 > 🎬 **演示视频与即装包交付**：可在 GitHub **[Releases `v1.0.0`](../../releases/latest)** 直接下载：
 > - **MG 产品演示视频（1080p 60fps）**：`FieldSpark_Promo_MG_1080p60.mp4`（`38,389,895` 字节）
-> - **Android arm64 通用直装包**：`FieldSpark-Android-arm64-debug.apk`（`43,426,152` 字节，实测覆盖 Nokia X6 Android 9+ 至新代安卓机，内建成都兴隆湖湿地 18 条 + 野外地质 10 条知识包）
+> - **Android arm64 通用直装包**：`FieldSpark-Android-arm64-debug.apk`（内建三档动态 ARM64 SIMD `baseline / v82 / v86`，开箱预置 **成都兴隆湖湿地生态 18 条 + 野外地质露头 10 条 + 全国农林外来入侵物种与检疫病虫害执法 12 条** 共三大行业 `.fpack` 知识包）
 
 ---
 
@@ -59,9 +59,9 @@
    - **旧机轻量版（Nokia X6 实体机实测验证）**：搭配 OpenBMB 官方 **`mmproj-model-f16-4x.gguf`**（`901,033,888` 字节 ≈ 859 MiB），全套权重压缩至 **`1.46 GiB`**，在剩余存储仅 `1.62 GiB` 的老旧实体机上无需删除用户文件即可直接部署。
 2. **`MiniCPM-OCR 1.0` 专模接力**  
    - 野外植物科普牌、样方木桩与岩芯标签要求 100% 精确字符还原；切换到「铭牌·记录卡 OCR」模式可专模接力（未下载 OCR 权重时平滑回退至 V-4.7-1B），准确提取 `水杉 Metasequoia glyptostroboides` 与桩号 `XL-08`。
-3. **`tc-mb/llama.cpp-omni` 原生跨芯片兼容（ARMv8.0 至 ARMv8.6 全覆）**  
-   - 在 Nokia X6 骁龙 636（`dotprod=false fp16=false i8mm=false`）上，`CpuFeatures` 自动命中 **`ggml-cpu baseline`** 后端实现 **零 `SIGILL` 崩溃**；而在新代旗舰芯片上自动升级至 `v86` 加速库。
-   - 在 [`llama_jni.cpp`](MiniCPM-V-demo-Android/app/src/main/cpp/llama_jni.cpp) 中原生落地 **`jni 472` (`is_chatml_image_deferred`)** 协议，硬关闭 `<think>` 节省首字等待，并暴露 Stage 1 → Stage 2 多轮对话 KV Cache 直接复用接口。
+3. **`tc-mb/llama.cpp-omni` 三档动态 ARM64 SIMD 加速分发（补齐上游 ARMv8.2 缺口）**  
+   - 原上游工程仅构建了 `baseline`（ARMv8.0）与 `v86`（ARMv8.6 `i8mm+bf16`），导致麒麟 980 / 骁龙 855–870 等海量 2019–2022 退役手机被迫回退至无 `dotprod/fp16` 的慢速基线。本项目新增构建 **`libggml-cpu-v82.so`（`armv8.2-a+dotprod+fp16` + KleidiAI `neon_dotprod`）**：在 Nokia X6 骁龙 636 上安全加载 `baseline` 零 `SIGILL`；在 **华为 P30 Pro（`VOG-AL00` · 麒麟 980 · 鸿蒙 4.0）** 实机上自动加载 `v82`，实测 `MiniCPM-V-4.7-1B` 预填充速度从 `39.59 tok/s` 飙升至 **`103.51 ± 0.42 tok/s`（提速 `2.61×`）**，文本生成达 **`26.91 ± 0.83 tok/s`**！
+   - 同时支持从 `/sdcard/Android/data/com.tianchi.minicpmv/files/models/` 免 Root 直推模型权重，并在 [`llama_jni.cpp`](MiniCPM-V-demo-Android/app/src/main/cpp/llama_jni.cpp) 中原生落地 **`jni 472` (`is_chatml_image_deferred`)** 协议与多轮 KV Cache 直接复用。
 
 ---
 
@@ -108,7 +108,8 @@
 | **Nokia X6 实体机 · 无 Mock 真权重实跑** | **Nokia X6 (`DRG`)** + `MiniCPM-V-4_7-1B-Q4_K_M.gguf` + `mmproj-model-f16-4x.gguf` (`1.46 GiB`, `nUbatch=512`, `slice=1`) | **Case 1 & Case 2 连续实测穿透（零崩溃 / 零 OOM）** | `CPU compute buffer`: `1962.24 → 490.56 MiB`；常驻 `am_pss`: `1.75–1.79 GiB`；**LLM 生成仅 `18–20s`**；Case 1 凤眼莲 `ANOMALY_ALERT (conf=0.85)`、Case 2 水杉 `#1 17.14 → CONFIRMED`；注：见下方诚实耗时与厂商后台清理说明 |
 | **`arm64-v8a` 全套 4 案无 Mock 真权重 E2E** | `arm64-v8a` Android 14（无厂商后台杀进程干扰） | **4 / 4 Case 全过 (`1 / 1 OK`)** | **`579.843s`**（较基线 `1673s` → KV 复用 `881s` → 叠加越界门控 `579.8s`，**整体提速 2.88x**）：涵盖入侵预警 / 保育确认 / 标牌 OCR (`XL-08`) / 库外金凤蝶幼虫拒答 (`1.72 < 2.20`) |
 | **Android JVM 单元测试** | `./gradlew testDebugUnitTest --console=plain` | **35 / 35 OK (`0 fail, 0 skip`)** | `ExampleUnitTest` (1) + `FieldSparkUnitTests` (10，含 `4x` 轻量模型映射) + `OcrTableTest` (17) + `VisionSizeTest` (7) |
-| **Python `.fpack` 编译器单测** | `python3 -m unittest -v tools/fpack_builder/test_build_fpack.py` | **3 / 3 OK** | `0.161s`；覆盖 CJK 分词、双包编译与平滑 IDF 召回排序 |
+| **华为 P30 Pro 实体机 · `v82` 加速实测** | **HUAWEI P30 Pro (`VOG-AL00`, 麒麟 980, 8GB, 鸿蒙 4.0 API 29)** | **A/B 实测通过 (`2.61×` 提速)** | 4×Cortex-A76 大中核命中新增 `libggml-cpu-v82.so` (`armv8.2-a+dotprod+fp16` + KleidiAI)：`MiniCPM-V-4.7-1B` 预填充 `39.59 → 103.51 ± 0.42 tok/s`，解码 `21.23 → 26.91 ± 0.83 tok/s` |
+| **Python `.fpack` 编译器单测** | `python3 -m unittest -v tools/fpack_builder/test_build_fpack.py` | **4 / 4 OK** | `0.158s`；覆盖 CJK 分词、三大行业包（湿地生态 18 条 + 野外地质 10 条 + 全国农林入侵检疫执法 12 条）编译与 IDF 召回 |
 
 > ⚠️ **关于 2018 年 Nokia X6 实体机实测边界的诚实说明**：
 > 1. **算力瓶颈定位清晰**：在 2018 骁龙 636（无 `fp16/dotprod` 硬件指令）上，**1B 语言模型文本推理其实很快（生成 350 字结构化 JSON 仅需 `18–20s`）**，真正耗时的是纯软件模拟 FP16 的 27 层 ViT 单图编码（实测约 `314–320s` / 图）。因此 Nokia X6 的定位是 **「最低硬件门槛 PoC 与离线闭环验证机」**；换用任意带 `dotprod/fp16/i8mm` 的闲置旧旗舰或中端安卓机（详见 [`docs/HARDWARE_EVALUATION.md`](docs/HARDWARE_EVALUATION.md)），视觉编码即可成倍提速投入高频外业生产。

@@ -112,6 +112,36 @@ class TestBuildFpack(unittest.TestCase):
                 finally:
                     conn.close()
 
+    def test_build_forestry_invasive_quarantine_pack(self) -> None:
+        spec = REPO_ROOT / "packs_src" / "forestry_invasive_quarantine.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            out_fpack = Path(tmp) / "forestry_invasive_quarantine_v1.fpack"
+            build_fpack(spec, out_fpack)
+            with zipfile.ZipFile(out_fpack, "r") as zf:
+                manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
+                self.assertEqual(manifest["pack_id"], "forestry_invasive_quarantine_v1")
+                self.assertEqual(manifest["entry_count"], 12)
+                zf.extract("kb.db", tmp)
+                conn = sqlite3.connect(str(Path(tmp) / "kb.db"))
+                try:
+                    q_tokens = tokenize_for_index("隆起土丘 蜂窝状 红褐色 工蚁")
+                    placeholders = ",".join("?" for _ in q_tokens)
+                    rows = conn.execute(
+                        f"""
+                        SELECT e.id, SUM(t.weight) AS score
+                        FROM entry_tokens t
+                        JOIN entries e ON e.id = t.entry_id
+                        WHERE t.token IN ({placeholders})
+                        GROUP BY e.id
+                        ORDER BY score DESC
+                        LIMIT 1
+                        """,
+                        q_tokens,
+                    ).fetchall()
+                    self.assertEqual(rows[0][0], "inv_red_fire_ant")
+                finally:
+                    conn.close()
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

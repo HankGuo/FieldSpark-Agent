@@ -31,8 +31,11 @@ SDK=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
 ABI=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
 echo "==> Target device: $MODEL (API $SDK, ABI $ABI)"
 
-echo "==> Installing $APK_PATH ..."
-adb install -r -d "$APK_PATH"
+echo "==> Installing $APK_PATH (若华为鸿蒙系统弹出外部来源校验，请在手机屏幕点击「继续安装」) ..."
+adb install -r -d "$APK_PATH" || {
+  echo "WARN: adb install 需手机端授权，已将安装包推送至 /sdcard/Download/FieldSpark-Android-arm64-debug.apk，可在手机文件管理直接点击安装。"
+  adb push "$APK_PATH" /sdcard/Download/FieldSpark-Android-arm64-debug.apk
+}
 echo "==> Launching FieldAgentActivity ..."
 adb shell am start -n "$PKG/com.example.minicpm_v_demo.FieldAgentActivity"
 echo ""

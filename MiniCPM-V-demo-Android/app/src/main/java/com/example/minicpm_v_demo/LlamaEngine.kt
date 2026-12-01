@@ -137,8 +137,13 @@ class LlamaEngine private constructor(
         fun modelDir(context: Context): String =
             File(context.filesDir, MODEL_SUBDIR).absolutePath
 
-        fun modelDirFor(context: Context, model: ModelInfo): String =
-            File(modelDir(context), model.id).absolutePath
+        fun modelDirFor(context: Context, model: ModelInfo): String {
+            val externalCandidate = context.getExternalFilesDir(MODEL_SUBDIR)?.let { File(it, model.id) }
+            if (externalCandidate != null && File(externalCandidate, model.ggufFileName).let { it.isFile && it.length() > 1024L }) {
+                return externalCandidate.absolutePath
+            }
+            return File(modelDir(context), model.id).absolutePath
+        }
 
         fun modelPath(context: Context): String {
             val model = getSelectedModel(context)
