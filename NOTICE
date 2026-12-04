@@ -57,9 +57,26 @@ licensed under the MIT License:
 Model weights are NOT included in this repository.
 
 All model weights are downloaded at runtime from their official distribution
-channels. Users are responsible for reviewing each model's license for their
-own commercial use. The models referenced by this project (MiniCPM-V 4.7 1B,
-MiniCPM-OCR 1.0 and the 4x lightweight vision projector) are released under
-permissive terms (Apache-2.0 / MIT); the exact revision and byte size of every
-artifact used in the benchmarked configuration is recorded in
-docs/HARDWARE_EVALUATION.md.
+channels (huggingface.co/openbmb). Users remain responsible for reviewing each
+model's license for their own commercial use.
+
+Licences of the models referenced by this project, as declared by OpenBMB:
+
+  - MiniCPM-V-4.7-1B — Apache License 2.0
+    (huggingface.co/openbmb/MiniCPM-V-4.7-1B, license: apache-2.0;
+     Copyright OpenBMB / ModelBest Inc. and Tsinghua University, THUNLP)
+  - MiniCPM-OCR-1.0 — Apache License 2.0
+    (huggingface.co/openbmb/MiniCPM-OCR-1.0, license: apache-2.0;
+     "Model weights, code, and documentation are released under the Apache
+     License 2.0.")
+  - The 4x lightweight vision projector (mmproj) is the Apache-2.0-licensed
+    MiniCPM-V vision projector distributed with the official OpenBMB GGUF
+    release; it is not a separate licensed work.
+
+The exact revision and byte size of every artifact used in the benchmarked
+configuration is recorded in docs/HARDWARE_EVALUATION.md.
+
+Model licences are independent of this repository's own licence. Nothing here
+grants any additional right in the model weights beyond what OpenBMB declares,
+and using the name "OpenBMB" or "MiniCPM" to endorse or promote a derivative
+without permission is not permitted under Apache-2.0 section 6.
