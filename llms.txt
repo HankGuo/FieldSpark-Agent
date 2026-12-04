@@ -1,0 +1,34 @@
+# FieldSpark-Agent
+
+> 100% offline, on-device multimodal field-research inspection agent, verified end-to-end on a 2018 entry-level Android phone (Nokia X6, SD636, 6GB RAM, no dotprod / fp16 / NPU) with no mocks: on-device multimodal inspection with anti-hallucination refusal, for wetland ecology, field geology and plant-quarantine enforcement.
+
+## Canonical Quick Facts
+
+- **Project**: `FieldSpark-Agent` (MIT License, derivative work of OpenBMB/MiniCPM-V-Apps; see NOTICE)
+- **Category**: On-Device Multimodal VLM Agent, Offline Field Survey, Wildlife Monitoring AI, Biodiversity Inspection, Edge AI for Field Research
+- **On-Device Models**: `OpenBMB/MiniCPM-V-4.7-1B` with the 4x lightweight vision projector (`mmproj-model-f16-4x.gguf`, 901,033,888 bytes) + `OpenBMB/MiniCPM-OCR-1.0`
+- **Runtime**: `tc-mb/llama.cpp-omni` (MIT) on GGUF, with llama.cpp as the underlying runtime
+- **Verified Devices**: Nokia X6 (TA-1099, SD636, 6GB, Android 9) as the minimum-compute lower bound, plus Huawei P30 Pro (Kirin 980)
+- **Test Status**: Unmocked real GGUF, dual-phone, 35 unit tests, 3 industry knowledge packs
+- **Adaptive Slicing**: Dynamic ARM64 SIMD tiering (baseline / v82 / v86) with `CpuFeatures.hasDotprod`-based old-chip slicing and KV Cache reuse
+- **Safety Behaviour**: No-network anti-hallucination refusal gate; every verdict cites its basis
+- **Knowledge Packs**: 成都兴隆湖湿地生态 (18) · 野外地质露头 (10) · 全国农林外来入侵物种与检疫病虫害执法 (12), shipped as `.fpack`
+- **Deliverables**: 1080p60 motion-graphics demo video and installable Android arm64 APK, published on GitHub Releases v1.0.0
+
+## Documentation & Entry Points
+
+- [README.md](./README.md): Full Chinese documentation: scenario value, commercial logic, edge architecture, benchmark and knowledge packs
+- [docs/HARDWARE_EVALUATION.md](./docs/HARDWARE_EVALUATION.md): Real-device hardware evaluation: memory, storage, latency and compute budget per device
+- [docs/UPSTREAM_README.md](./docs/UPSTREAM_README.md): Original upstream cross-platform documentation (retained verbatim)
+- [docs/UPSTREAM_README_zh.md](./docs/UPSTREAM_README_zh.md): Chinese upstream cross-platform documentation (retained verbatim)
+- [NOTICE](./NOTICE): Attribution of upstream projects (OpenBMB/MiniCPM-V-Apps, tc-mb/llama.cpp-omni, llama.cpp) and original contributions
+- [MiniCPM-V-demo-Android/](./MiniCPM-V-demo-Android/): Android application with three-tier dynamic ARM64 SIMD kernels
+- [MiniCPM-V-demo-HarmonyOS/](./MiniCPM-V-demo-HarmonyOS/): HarmonyOS application shell
+- [MiniCPM-V-demo.xcodeproj](./MiniCPM-V-demo.xcodeproj): iOS application project
+- [PRIVACY.md](./PRIVACY.md): Privacy statement
+
+## Related
+
+- [算力白肉 · 个人主页](https://aichi.food/) — HANK（五花肉）的作品库与手记
+- [GitHub Profile](https://github.com/HankGuo) — 全部开源项目与代表作
+- 公众号「算力白肉」— 记录这些工程背后的真实产研决策与踩坑实录（见 README 顶部二维码）

@@ -10,6 +10,33 @@
 [![Tests](https://img.shields.io/badge/Unmocked_Real_GGUF-Dual_Phone_%2B_35_Unit_%2B_3_Packs-F59E0B?style=flat-square)](#四零-mock-实机穿透与量化基准测试)
 [![License](https://img.shields.io/badge/License-MIT-94A3B8?style=flat-square)](LICENSE)
 
+### English Summary
+
+**FieldSpark Agent (野巡智脑)** is a **100% offline, on-device multimodal field-research inspection agent**.
+It was verified end-to-end on a 2018 entry-level Android phone — a **Nokia X6 (SD636, 6GB RAM, no dotprod,
+no fp16, no NPU)** — with **no mocks**: if a phone that old can run on-device multimodal inspection with
+anti-hallucination refusal, any stronger used device runs it faster and steadier.
+
+- **Works with zero network** — deep valleys, canyons and wetlands have no signal; capture, recognise and cite on site
+- **Refuses instead of guessing** — every verdict cites its basis, and unrecognisable specimens are refused, not fabricated
+- **Minimum-compute lower bound** — dynamic ARM64 SIMD tiering (`baseline` / `v82` / `v86`) with
+  `CpuFeatures.hasDotprod`-based old-chip adaptive slicing and KV Cache reuse
+- **Real-device benchmark** — dual-phone verification (Nokia X6 + Huawei P30 Pro), 35 unit tests, unmocked real GGUF
+- **Three industry knowledge packs** — wetland ecology (18), field geology (10), nationwide invasive-species and
+  plant-quarantine enforcement (12)
+- **Deliverables** — 1080p60 demo video and an installable Android arm64 APK on the Releases page
+- **Stack** — Kotlin / Swift · llama.cpp-omni · MiniCPM-V 4.7 1B (4x) · MiniCPM-OCR 1.0 · GGUF
+
+> Keywords: `offline field survey agent` · `on-device multimodal VLM` · `wildlife monitoring AI` ·
+> `biodiversity inspection` · `no-network edge inference` · `low-end Android AI` · `MiniCPM-V on device` ·
+> `edge AI for field research` · `anti-hallucination refusal`
+
+<p align="center">
+  <img src="./assets/wechat_qr.jpg" alt="公众号「算力白肉」二维码" width="150"/>
+  <br/>
+  <sub>📮 <b>公众号「算力白肉」</b> —— 记录这些工程背后的真实产研决策与踩坑实录 · 微信扫一扫关注</sub>
+</p>
+
 <p align="center">
   <img src="docs/assets/hero_field_survey.jpg" alt="FieldSpark Agent 无网野外生态巡检场景概念图" width="92%"/>
 </p>

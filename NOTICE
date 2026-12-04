@@ -1,0 +1,65 @@
+FieldSpark Agent (野巡智脑)
+Copyright (c) 2026 HankGuo (https://github.com/HankGuo) and FieldSpark Agent contributors
+
+This product includes software developed as a derivative work of the following
+open-source projects, which retain their original copyright and license terms:
+
+--------------------------------------------------------------------
+OpenBMB/MiniCPM-V-Apps
+https://github.com/OpenBMB/MiniCPM-V-Apps
+Licensed under the MIT License.
+Copyright (c) 2026 tc-mb and OpenBMB contributors.
+
+The cross-platform application, on-device inference pipeline, MiniCPM-V 4.7 1B
+(4x lightweight vision projector) integration, MiniCPM-OCR 1.0 integration and
+the Android / HarmonyOS / iOS demo shells in this repository originate from the
+upstream project. The original cross-platform overview documentation is retained
+verbatim in docs/UPSTREAM_README.md and docs/UPSTREAM_README_zh.md.
+
+--------------------------------------------------------------------
+tc-mb/llama.cpp-omni
+https://github.com/tc-mb/llama.cpp-omni
+Licensed under the MIT License.
+Copyright (c) 2026 tc-mb and contributors.
+
+Used as the on-device inference runtime for the MiniCPM-V / Omni multi-modal
+model family, including the offline audio-visual omni path.
+
+--------------------------------------------------------------------
+llama.cpp (GGUF runtime, used via llama.cpp-omni)
+https://github.com/ggml-org/llama.cpp
+Licensed under the MIT License.
+Copyright (c) 2023-2026 The ggml authors.
+
+GGUF model weights (MiniCPM-V 4.7 1B, MiniCPM-OCR 1.0, the 4x vision
+projector) are distributed separately by OpenBMB under their own licenses; see
+docs/HARDWARE_EVALUATION.md and the model references for the exact revision
+and byte size of every artifact used in the benchmarked configuration.
+
+--------------------------------------------------------------------
+FieldSpark Agent original work (2026)
+Copyright (c) 2026 HankGuo (https://github.com/HankGuo)
+
+The following are original contributions developed for this repository and are
+licensed under the MIT License:
+
+  - The field-research workflow design (capture -> offline recognise -> cite or
+    refuse) and the three industry knowledge packs (成都兴隆湖湿地生态 / 野外地质
+    露头 / 全国农林外来入侵物种与检疫病虫害执法).
+  - The minimum-compute lower-bound verification methodology, including the
+    dynamic ARM64 SIMD tiering (baseline / v82 / v86) and the
+    `CpuFeatures.hasDotprod` based old-chip adaptive slicing with KV Cache reuse.
+  - The no-network / anti-hallucination refusal gate and the evidence-citing
+    output contract.
+  - Documentation, benchmark harness, tooling and the release pipeline.
+
+--------------------------------------------------------------------
+Model weights are NOT included in this repository.
+
+All model weights are downloaded at runtime from their official distribution
+channels. Users are responsible for reviewing each model's license for their
+own commercial use. The models referenced by this project (MiniCPM-V 4.7 1B,
+MiniCPM-OCR 1.0 and the 4x lightweight vision projector) are released under
+permissive terms (Apache-2.0 / MIT); the exact revision and byte size of every
+artifact used in the benchmarked configuration is recorded in
+docs/HARDWARE_EVALUATION.md.
