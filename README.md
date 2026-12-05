@@ -32,12 +32,6 @@ anti-hallucination refusal, any stronger used device runs it faster and steadier
 > `edge AI for field research` · `anti-hallucination refusal`
 
 <p align="center">
-  <img src="./assets/wechat_qr.jpg" alt="公众号「算力白肉」二维码" width="150"/>
-  <br/>
-  <sub>📮 <b>公众号「算力白肉」</b> —— 记录这些工程背后的真实产研决策与踩坑实录 · 微信扫一扫关注</sub>
-</p>
-
-<p align="center">
   <img src="docs/assets/hero_field_survey.jpg" alt="FieldSpark Agent 无网野外生态巡检场景概念图" width="92%"/>
 </p>
 
@@ -219,3 +213,14 @@ field-spark-agent/
             ├── FieldAgentActivity.kt  # 外业工作台 / 旧机 nUbatch=512 + slice 自适应 / 台账导出
             └── field/                 # Agent 状态机、KV 复用、SQLite IDF 检索与 Zip-Slip 校验
 ```
+
+<details>
+<summary><sub>微信公众号 · 扫码关注「算力白肉」</sub></summary>
+
+<p align="center">
+  <img src="./assets/wechat_qr.jpg" alt="公众号「算力白肉」二维码" width="150"/>
+  <br/>
+  <sub>真实产研实录 · 不写 AI 味文章 —— 这些工程背后的取舍、踩坑与实测数据</sub>
+</p>
+
+</details>
