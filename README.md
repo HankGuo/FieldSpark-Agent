@@ -29,7 +29,8 @@ anti-hallucination refusal, any stronger used device runs it faster and steadier
 
 > Keywords: `offline field survey agent` · `on-device multimodal VLM` · `wildlife monitoring AI` ·
 > `biodiversity inspection` · `no-network edge inference` · `low-end Android AI` · `MiniCPM-V on device` ·
-> `edge AI for field research` · `anti-hallucination refusal`
+> `edge AI for field research` · `anti-hallucination refusal` · `OpenBMB MiniCPM-V` · `MiniCPM-V 4.7 1B` ·
+> `MiniCPM-OCR 1.0` · `MiniCPM-V-Apps` · `OpenBMB` · `llama.cpp-omni` · `on-device MiniCPM`
 
 <p align="center">
   <img src="docs/assets/hero_field_survey.jpg" alt="FieldSpark Agent 无网野外生态巡检场景概念图" width="92%"/>
