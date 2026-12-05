@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fpack:
+    # The .fpack builder is the only fully self-contained piece of first-party
+    # code in this repository: a pure-stdlib packer that turns curated field
+    # knowledge JSON into a signed, queryable SQLite bundle. Everything else
+    # here is either upstream (MiniCPM-V-demo, llama.cpp-omni) or requires
+    # device hardware, so this job is the one that can run on a clean runner.
+    name: Knowledge pack builder (Python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Unit and integration tests
+        run: python3 tools/fpack_builder/test_build_fpack.py
+
+  syntax:
+    # Compile-check every first-party Python file. The QNN conversion and
+    # verification scripts are device-facing and cannot be executed here, but
+    # a syntax error in them would silently break the on-device pipeline.
+    name: Syntax check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile first-party scripts
+        run: |
+          python3 -m compileall -q \
+            tools/fpack_builder \
+            scripts/qnn/verify \
+            scripts/qnn/convert
+          echo "compiled OK"
